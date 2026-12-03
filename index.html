@@ -260,7 +260,7 @@ const SIMGS={'خضار':'img/s_fresh.webp','مخبوزات':'img/s_bakery.jpg','
 function imgFb(el){var s=el.getAttribute('src')||'';if(window.IMGDATA&&window.IMGDATA[s]&&!el.__t){el.__t=1;el.src=window.IMGDATA[s];return}
 var p=el.parentNode,h=p&&p.className.indexOf('cover')>=0?172:p&&p.className.indexOf('rest-hero')>=0?210:p&&p.className.indexOf('hero')>=0?146:0;
 var d=document.createElement('div');d.className='ph';if(h)d.style.height=h+'px';d.textContent='🛒';var oc=el.getAttribute('onclick');if(oc)d.setAttribute('onclick',oc);if(p)p.replaceChild(d,el)}
-function simg(s){return SIMGS[s.cat]||SPOOL[s.id%SPOOL.length]}
+function simg(s){if(s&&s.img)return s.img;return SIMGS[s.cat]||SPOOL[s.id%SPOOL.length]}
 function favStore(id,el){S.favs=S.favs||{};S.favs[id]=!S.favs[id];el.classList.toggle('on',!!S.favs[id])}
 const P={};
 let S={tab:'home',view:null,cat:'الكل',q:'',store:null,sub:null,cart:{},pay:'cash',slot:0,addr:'حي الملقا، شارع أنس بن مالك، الرياض',orders:[],mode:'cust',tick:0};
@@ -288,7 +288,8 @@ setInterval(unreadScan,5000);
 
 /* ---- Merchant catalog: customer side loads registered merchants' products ---- */
 const RM={};let RMsig='';
-function loadCatalog(){rpc('list_products2').then(function(rows){var sig=JSON.stringify(rows.map(function(r){return[r.id,r.price,r.stock,r.name,r.store_name,r.old_price,r.image&&r.image.length]}));if(sig==RMsig)return;RMsig=sig;var g={};rows.forEach(function(r){(g[r.merchant_id]=g[r.merchant_id]||[]).push(r)});
+function loadStoreImgs(){rpc('list_store_images').then(function(r){var m={};(r||[]).forEach(function(x){m[x.store_name]=x.image});var ch=0;stores.forEach(function(s){var n=m[s.n]||null;if((s.img||null)!=n){s.img=n;ch=1}});if(ch&&ROLE=='customer'&&(!document.activeElement||document.activeElement.tagName!='INPUT')&&!CH)render()}).catch(function(){})}
+function loadCatalog(){loadStoreImgs();rpc('list_products2').then(function(rows){var sig=JSON.stringify(rows.map(function(r){return[r.id,r.price,r.stock,r.name,r.store_name,r.old_price,r.image&&r.image.length]}));if(sig==RMsig)return;RMsig=sig;var g={};rows.forEach(function(r){(g[r.merchant_id]=g[r.merchant_id]||[]).push(r)});
 Object.keys(g).forEach(function(mid){var r0=g[mid][0],sd=stores.find(function(x){return x.mid==mid});if(!sd){var id=1000+Object.keys(RM).length;RM[mid]=id;sd={id:id,mid:mid,e:'🏪',c:'#d9f2e4',r:4.8,t:'30-40 د',f:5,promo:''};stores.push(sd)}sd.n=r0.store_name;sd.cat=cats.some(function(c){return c[0]==r0.category})?r0.category:'بقالة';
 P[sd.id]=g[mid].map(function(r){return[r.name,'🛒',+r.price,(r.old_price&&+r.old_price>+r.price)?+r.old_price:0,'المنتجات',r.id,r.stock,r.image]})});
 if(ROLE=='customer'&&(!document.activeElement||document.activeElement.tagName!='INPUT')&&!CH)render()}).catch(function(){})}
