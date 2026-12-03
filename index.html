@@ -430,7 +430,7 @@ const ST=['تم استلام الطلب','جاري تجهيز طلبك، بان�
 /* State machine: only these transitions are allowed (no random jumps) */
 const NEXT={0:[1,4],1:[2,4],2:[3]};
 const DRV=[['خالد العتيبي',4.9],['فهد القحطاني',4.8],['ياسر الزهراني',4.7]];
-function tr(o,to){if(!(NEXT[o.st]||[]).includes(to))return false;if(o.sid){o.st=to;rpc('set_order_status',{p_order:o.sid,p_status:SREV[to]}).then(poll).catch(()=>{toast('تعذر التحديث على الخادم');poll()});save();return true}o.st=to;if(to==2&&(o.driver===undefined||o.driver===null))match(o);save();return true}
+function tr(o,to){if(!(NEXT[o.st]||[]).includes(to))return false;if(o.sid){o.st=to;rpc('set_order_status2',{p_token:S.token,p_order:o.sid,p_status:SREV[to]}).then(poll).catch(()=>{toast('تعذر التحديث على الخادم');poll()});save();return true}o.st=to;if(to==2&&(o.driver===undefined||o.driver===null))match(o);save();return true}
 /* Matching: nearest free driver, one driver per order, first claim wins */
 function match(o){let d=DRV.map((x,i)=>({i,km:+(0.6+((o.id*7+i*13)%30)/10).toFixed(1)})).sort((a,b)=>a.km-b.km)[0];o.driver=d.i;o.km=d.km}
 function claim(id,i){let o=S.orders.find(x=>x.id==id);if(o.sid){if(!S.reg.driver){toast('سجّل كسائق أولاً');return reg('driver')}return rpc('claim_order2',{p_token:S.token,p_order:o.sid}).then(()=>{toast('تم قبول التوصيل ✅');poll()}).catch(e=>toast(/busy|active order/.test(e.message||'')?'عندك طلب نشط، أنهِ التوصيل أولاً':/unavailable/.test(e.message||'')?'سبقك سائق آخر لنفس الطلب':'تعذر الاتصال بالخادم'))}if(o.driver!==undefined&&o.driver!==null&&o.driver!==i){toast('سبقك سائق آخر لنفس الطلب');return render()}o.driver=i;o.km=o.km||1.2;save();toast('تم قبول التوصيل');render()}
@@ -506,7 +506,7 @@ function render(){let h='';try{localStorage.setItem('jc',JSON.stringify(S.cart))
 if(ROLE!='customer'&&S.reg[ROLE]&&S.view!='reg'&&S.reg[ROLE].status&&S.reg[ROLE].status!='active'){pendingV();return}
 if(ROLE=='driver'&&S.reg.driver&&S.view!='reg'&&window.dashRender){dashRender();return}
 if(ROLE=='merchant'&&S.reg.merchant&&S.view!='reg'&&window.mDashRender){mDashRender();return}
-if(ROLE!='customer'&&(S.view=='reg'||!S.reg[ROLE])){var dd=document.getElementById('dash');if(dd)dd.style.display='none';$('#main').style.display='block';S.regRole=ROLE;h=regV()+'';$('#main').innerHTML=h;nav();return}
+if(ROLE!='customer'&&(S.view=='reg'||S.view=='login'||!S.reg[ROLE])){var dd=document.getElementById('dash');if(dd)dd.style.display='none';$('#main').style.display='block';S.regRole=ROLE;h=(S.view=='login'?loginV():regV())+'';$('#main').innerHTML=h;nav();return}
 if(S.mode=='merchant')h=mtabs()+mBody();else if(S.mode=='driver')h=driverV();else if(S.mode=='admin')h=adminV();
 else if(S.view=='reg')h=regV();else if(S.view=='login')h=loginV();else if(S.view=='store')h=storeView();else if(S.view=='checkout')h=checkoutV();else if(S.view=='track')h=trackV();else if(S.view=='addr')h=addrV();
 else h={home,search:searchV,cart:cartV,orders:ordersV,me:meV,wallet:walletV}[S.tab]();
