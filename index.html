@@ -257,7 +257,7 @@ const STAR='<svg viewBox="0 0 24 24" fill="#0e9f5d"><path d="M12 2.5 14.9 8.6 21
 const CLOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
 const BIKE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/><path d="M5.5 17 9 9h6l3.5 8M9 9 8 5.5H5.5M15 9l-1.5-4h-2"/></svg>';
 const SIMGS={'خضار':'img/s_fresh.webp','مخبوزات':'img/s_bakery.jpg','عناية':'img/s_care.webp'},SPOOL=['img/s_grocery.webp','img/s_fresh.webp','img/s_bakery.jpg'];
-function imgFb(el){var s=el.getAttribute('src')||'';if(s.indexOf('img/')==0&&!el.__t){el.__t=1;el.src=s.slice(4);return}
+function imgFb(el){var s=el.getAttribute('src')||'';if(window.IMGDATA&&window.IMGDATA[s]&&!el.__t){el.__t=1;el.src=window.IMGDATA[s];return}
 var p=el.parentNode,h=p&&p.className.indexOf('cover')>=0?172:p&&p.className.indexOf('rest-hero')>=0?210:p&&p.className.indexOf('hero')>=0?146:0;
 var d=document.createElement('div');d.className='ph';if(h)d.style.height=h+'px';d.textContent='🛒';var oc=el.getAttribute('onclick');if(oc)d.setAttribute('onclick',oc);if(p)p.replaceChild(d,el)}
 function simg(s){return SIMGS[s.cat]||SPOOL[s.id%SPOOL.length]}
