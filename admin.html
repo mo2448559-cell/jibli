@@ -325,7 +325,7 @@ body,h1,h2,h3,button,input,select{font-family:Tj,Emo,"Tajawal",system-ui,sans-se
 <div id="toast"></div>
 <script>
 var API='https://tjdupuiwohxjkiqlisuv.supabase.co/rest/v1/rpc/',KEY='sb_publishable_IVtFmB_g5BZN5dR2oLPPJw_3q0-Hjs8';
-function rpc(n,a){return fetch(API+n,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(a||{})}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.message||'error');return j})})}
+function rpc(n,a){return fetch(API+n,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(a||{})}).then(function(r){return r.text().then(function(t){var j=null;if(t){try{j=JSON.parse(t)}catch(e){j=null}}if(!r.ok)throw new Error((j&&j.message)||'error');return j})})}
 var $=function(q){return document.querySelector(q)},$$=function(q){return Array.prototype.slice.call(document.querySelectorAll(q))};
 var T=localStorage.getItem('jat')||null,tab='overview',A={orders:[],merchants:[],drivers:[],codes:[],settings:[],stats:{}},OF='all',Q='',READ={};
 var esc=function(s){return String(s==null?'':s).replace(/</g,'&lt;')};
