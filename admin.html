@@ -214,6 +214,7 @@ body,h1,h2,h3,button,input,select{font-family:Tj,Emo,"Tajawal",system-ui,sans-se
     <button data-nav="alerts"><span class="ico">🔔</span> التنبيهات <span id="navAlertBadge" style="margin-inline-start:auto;background:#b91c1c;color:#fff;font-size:11px;border-radius:999px;padding:1px 8px;display:none"></span></button>
     <button data-nav="withdrawals"><span class="ico">💸</span> السحوبات</button>
     <button data-nav="tickets"><span class="ico">🎧</span> التذاكر</button>
+    <button data-nav="ops"><span class="ico">🛠️</span> العمليات</button>
     <button data-nav="settings"><span class="ico">⚙️</span> الإعدادات</button>
   </nav>
   <div class="side-foot"><b>لوحة إدارة جيبلي</b>كل الأرقام هنا حقيقية من قاعدة البيانات المباشرة للتطبيقات الثلاثة.<div style="margin-top:8px"><button class="btn ghost" style="color:#fdba74;border-color:rgba(249,115,22,.4);min-height:36px;font-size:12.5px" onclick="logout()">تسجيل الخروج</button></div></div>
@@ -297,6 +298,7 @@ body,h1,h2,h3,button,input,select{font-family:Tj,Emo,"Tajawal",system-ui,sans-se
   <section class="section" id="sec-withdrawals">
     <div class="panel"><div class="panel-head"><div><h2>طلبات سحب السائقين</h2><p>الاعتماد يحرّر التحويل للسائق</p></div></div><div id="wdList"></div></div>
   </section>
+  <section class="section" id="sec-ops"><div id="opsBox"></div></section>
   <section class="section" id="sec-tickets">
     <div class="panel"><div class="panel-head"><div><h2>تذاكر الدعم</h2><p>رسائل تصل من تطبيقي السائق والتاجر</p></div></div><div id="tkList"></div></div>
   </section>
@@ -443,11 +445,11 @@ function alertsV(){var L=alerts();$('#alertsList').innerHTML=L.length?L.map(func
 function clearAlerts(){alerts().forEach(function(a){READ[a.k]=1});alertsV();var ab=$('#navAlertBadge');ab.style.display='none'}
 function settingsV(){var g=function(k){var s=A.settings.filter(function(x){return x.key==k})[0];return s?s.value:''};$('#s_com').value=g('commission_pct');$('#s_fee').value=g('delivery_fee');$('#s_free').value=g('free_over');$('#s_drv').value=g('driver_payout')}
 function saveS(){var kv=[['commission_pct',$('#s_com').value],['delivery_fee',$('#s_fee').value],['free_over',$('#s_free').value],['driver_payout',$('#s_drv').value]];var ch=Promise.resolve();kv.forEach(function(p){ch=ch.then(function(){return rpc('admin_set_setting',{p_token:T,p_key:p[0],p_value:p[1]})})});ch.then(function(){toast('تم الحفظ');loadAll()}).catch(err)}
-var TITLES={overview:['نظرة عامة على المنظومة','كل الأرقام من الخادم المباشر'],orders:['كل الطلبات','بث موحّد بين التطبيقات الثلاثة'],drivers:['السائقون','السائقون المسجلون وحالتهم'],merchants:['التجار والمتاجر','التفعيل والإيقاف ينعكسان فورًا'],customers:['العملاء والكوبونات','الكوبونات تعمل الآن · المحفظة قريبًا'],reports:['التقارير','مبيعات وذروة وأصناف'],alerts:['التنبيهات','ما يحتاج متابعة الإدارة'],withdrawals:['طلبات السحب','اعتماد تحويلات السائقين'],tickets:['تذاكر الدعم','رسائل السائقين والتجار'],settings:['الإعدادات','عمولة ورسوم وأجور']};
+var TITLES={overview:['نظرة عامة على المنظومة','كل الأرقام من الخادم المباشر'],orders:['كل الطلبات','بث موحّد بين التطبيقات الثلاثة'],drivers:['السائقون','السائقون المسجلون وحالتهم'],merchants:['التجار والمتاجر','التفعيل والإيقاف ينعكسان فورًا'],customers:['العملاء والكوبونات','الكوبونات تعمل الآن · المحفظة قريبًا'],reports:['التقارير','مبيعات وذروة وأصناف'],alerts:['التنبيهات','ما يحتاج متابعة الإدارة'],withdrawals:['طلبات السحب','اعتماد تحويلات السائقين'],tickets:['تذاكر الدعم','رسائل السائقين والتجار'],ops:['العمليات','شكاوي، عملاء، سائقون، مدن، تسوية كاش'],settings:['الإعدادات','عمولة ورسوم وأجور']};
 function renderTab(){$$('.section').forEach(function(s){s.classList.remove('active')});var sec=$('#sec-'+tab);if(sec)sec.classList.add('active');
   $$('#mainNav button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-nav')==tab)});
   var t=TITLES[tab];if(t){$('#pageTitle').textContent=t[0];$('#pageSub').textContent=t[1]}
-  ({overview:overviewV,orders:ordersV,drivers:driversV,merchants:merchV,customers:custV,reports:reportsV,alerts:alertsV,withdrawals:withdrawalsV,tickets:ticketsV,settings:settingsV})[tab]()}
+  ({overview:overviewV,orders:ordersV,drivers:driversV,merchants:merchV,customers:custV,reports:reportsV,alerts:alertsV,withdrawals:withdrawalsV,tickets:ticketsV,ops:opsV,settings:settingsV})[tab]()}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-nav]');if(b){tab=b.getAttribute('data-nav');renderTab()}
   var g=e.target.closest('[data-goto]');if(g){tab=g.getAttribute('data-goto');renderTab()}
   var c=e.target.closest('#orderFilters .chip');if(c){OF=c.getAttribute('data-filter');$$('#orderFilters .chip').forEach(function(x){x.classList.toggle('active',x==c)});ordersV()}
@@ -458,6 +460,23 @@ function withdrawalsV(){var L=A.wd||[],el=$('#wdList');if(!el)return;
 function wdGo(id,ok){var note='';if(!ok)note=prompt('سبب الرفض (اختياري)')||'';rpc('admin_decide_withdrawal',{p_token:T,p_id:id,p_approve:ok,p_note:note||null}).then(function(){toast(ok?'تم الاعتماد':'تم الرفض');loadAll()}).catch(err)}
 function ticketsV(){var L=A.tk||[],el=$('#tkList');if(!el)return;
   el.innerHTML=L.length?L.map(function(t){return '<div class="alert-row"><div style="flex:1"><b>'+esc(t.subject||'تذكرة')+'</b><div class="small muted">'+esc(t.name||'')+' · '+esc(t.role||'')+' · '+esc(t.phone||'')+' · '+dstr(t.created_at)+'</div><p class="small" style="margin:4px 0 0">'+esc(t.body||'')+'</p></div>'+(t.status=='open'?'<button class="btn" onclick="tkClose('+t.id+')">إغلاق</button>':'<span class="chip">مغلقة</span>')+'</div>'}).join(''):'<div class="empty">لا توجد تذاكر</div>'}
+var O={};
+function opsV(){var el=$('#opsBox');if(!el)return;el.innerHTML='<div class="empty">جاري التحميل...</div>';
+Promise.all([rpc('admin_complaints',{p_token:T}),rpc('admin_customers',{p_token:T}),rpc('admin_cities',{p_token:T}),rpc('admin_driver_cash',{p_token:T}),rpc('admin_merchants',{p_token:T})]).then(function(r){O.c=r[0]||[];O.cu=r[1]||[];O.ci=r[2]||[];O.d=r[3]||[];O.m=r[4]||[];opsDraw()}).catch(function(e){el.innerHTML='<div class="empty">تعذر التحميل</div>'})}
+function opsDraw(){var el=$('#opsBox');if(!el)return;var h='';
+h+='<h3>⚠️ الشكاوي</h3>'+(O.c.length?O.c.map(function(c){return '<div class="alert-row"><div style="flex:1"><b>طلب #'+(c.order_id||'—')+'</b> <span class="muted small">'+esc(c.from_role)+' · '+dstr(c.created_at)+'</span><p class="small" style="margin:4px 0">'+esc(c.body)+'</p>'+(c.resolution?'<div class="small muted">الرد: '+esc(c.resolution)+'</div>':'')+'</div>'+(c.status=='open'?'<button class="btn" onclick="opsResolve('+c.id+')">حل</button>':'<span class="chip">محلولة</span>')+'</div>'}).join(''):'<div class="empty">لا شكاوي</div>');
+h+='<h3 style="margin-top:20px">👥 العملاء</h3>'+(O.cu.length?O.cu.map(function(c){return '<div class="alert-row"><div style="flex:1"><b>'+esc(c.name)+'</b> <span class="muted small">'+esc(c.phone)+' · محفظة '+fmt(c.wallet)+'</span></div><button class="btn" '+(c.blocked?'':'style="background:#fdecec;color:#c00"')+' onclick="opsBlock(\'customer\',\''+c.id+'\','+(!c.blocked)+')">'+(c.blocked?'فك الحظر':'حظر')+'</button></div>'}).join(''):'<div class="empty">لا عملاء</div>');
+h+='<h3 style="margin-top:20px">🛵 السائقون: كاش مستحق</h3>'+(O.d.length?O.d.map(function(d){return '<div class="alert-row"><div style="flex:1"><b>'+esc(d.name)+'</b> <span class="muted small">'+esc(d.phone)+'</span></div><span class="chip">كاش '+fmt(d.cash_owed||0)+'</span><button class="btn" onclick="opsSettle(\''+d.id+'\')">تسوية</button><button class="btn" style="background:#fdecec;color:#c00" onclick="opsBlock(\'driver\',\''+d.id+'\',true)">حظر</button></div>'}).join(''):'<div class="empty">لا سائقين</div>');
+h+='<h3 style="margin-top:20px">🏪 المتاجر: توثيق</h3>'+(O.m.length?O.m.map(function(m){return '<div class="alert-row"><div style="flex:1"><b>'+esc(m.store_name||m.name||'')+'</b></div><button class="btn" onclick="opsVerify(\''+m.id+'\',true)">✔️ توثيق</button><button class="btn" onclick="opsVerify(\''+m.id+'\',false)">إلغاء التوثيق</button></div>'}).join(''):'<div class="empty">لا متاجر</div>');
+h+='<h3 style="margin-top:20px">🌆 المدن والأحياء</h3>'+O.ci.map(function(c){return '<div class="alert-row"><div style="flex:1"><b>'+esc(c.name)+'</b><div class="small muted">'+(c.areas||[]).map(function(a){return esc(a.name)}).join('، ')+'</div></div><button class="btn" onclick="opsArea('+c.id+')">+ حي</button></div>'}).join('')+'<div class="alert-row"><input id="newCity" placeholder="اسم مدينة جديدة" style="flex:1"><button class="btn" onclick="opsCity()">إضافة مدينة</button></div>';
+el.innerHTML=h}
+function opsOk(m){return function(){toast(m);opsV()}}
+function opsResolve(id){var r=prompt('الرد على الشكوى')||'';if(!r)return;rpc('admin_resolve_complaint',{p_token:T,p_id:id,p_resolution:r}).then(opsOk('تم الحل')).catch(err)}
+function opsBlock(role,id,b){if(b&&!confirm('تأكيد الحظر؟'))return;rpc('admin_set_blocked',{p_token:T,p_role:role,p_id:id,p_blocked:b}).then(opsOk(b?'تم الحظر':'تم فك الحظر')).catch(err)}
+function opsSettle(id){var a=parseFloat(prompt('المبلغ المستلم من السائق'));if(!(a>0))return;rpc('admin_settle_driver',{p_token:T,p_driver:id,p_amount:a,p_note:'تسوية كاش'}).then(opsOk('تمت التسوية')).catch(err)}
+function opsVerify(id,v){rpc('admin_set_verified',{p_token:T,p_merchant:id,p_verified:v}).then(opsOk(v?'تم التوثيق':'أُلغي التوثيق')).catch(err)}
+function opsCity(){var n=($('#newCity').value||'').trim();if(!n)return;rpc('admin_save_city',{p_token:T,p_id:null,p_name:n,p_active:true}).then(opsOk('أضيفت المدينة')).catch(err)}
+function opsArea(c){var n=prompt('اسم الحي');if(!n)return;rpc('admin_save_area',{p_token:T,p_id:null,p_city:c,p_name:n,p_active:true}).then(opsOk('أضيف الحي')).catch(err)}
 function tkClose(id){rpc('admin_close_ticket',{p_token:T,p_id:id}).then(function(){toast('تم الإغلاق');loadAll()}).catch(err)}
 function reassign(id){var d=$('#rsDriver').value,r=($('#rsReason').value||'').trim();if(!d)return toast('اختر سائقًا');rpc('admin_reassign_order',{p_token:T,p_order:id,p_driver:d,p_reason:r||null}).then(function(){toast('تمت إعادة الإسناد');$('#orderModal').classList.remove('open');loadAll()}).catch(function(e){toast('تعذر: '+((e&&e.message)||''))})}
 function loadAudit(id){rpc('admin_audit',{p_token:T,p_order:id}).then(function(rs){var el=$('#mAudit');if(!el)return;el.innerHTML=rs&&rs.length?'<b style="font-size:13px">سجل التدقيق</b>'+rs.map(function(a){return '<div class="small muted" style="padding:4px 0;border-top:1px dashed var(--line)">'+dstr(a.at)+' — '+esc(a.action||'')+(a.reason?' · '+esc(a.reason):'')+'</div>'}).join(''):''}).catch(function(){})}
