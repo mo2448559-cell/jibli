@@ -410,7 +410,7 @@ function merchV(){
   $('#merchantsBody').innerHTML=A.merchants.map(function(m){var st=m.status=='active'?'<span class="st-pill st-done">نشط</span>':m.status=='pending'?'<span class="st-pill st-prep">بانتظار الموافقة</span>':'<span class="st-pill st-cancel">موقوف</span>';
     return '<tr><td><b>'+esc(m.store_name)+'</b><div class="small muted">'+esc(m.category||'')+'</div></td><td>'+esc(m.owner_name||'—')+'</td><td class="small">'+esc(m.phone||'')+'</td><td>'+(m.products||0)+'</td><td>'+(+m.rating?('⭐ '+m.rating):'—')+'</td><td>'+st+'</td><td>'+(m.status!='active'?'<button class="btn primary" style="min-height:34px;font-size:12.5px" onclick="setM(\''+m.id+'\',\'active\')">تفعيل</button>':'<button class="btn" style="min-height:34px;font-size:12.5px;color:var(--red)" onclick="setM(\''+m.id+'\',\'suspended\')">إيقاف</button>')+'</td></tr>'}).join('');
 }
-function setM(id,st){rpc('admin_set_merchant_status',{p_token:T,p_merchant:id,p_status:st}).then(function(){toast('تم الحفظ');loadAll()}).catch(err)}
+function setM(id,st){rpc('admin_set_merchant_status',{p_token:T,p_merchant:id,p_status:st}).then(function(){toast('تم الحفظ');try{var m=A.merchants.find(function(x){return String(x.id)==String(id)});if(m){m.status=st;merchV()}}catch(e){}loadAll()}).catch(err)}
 function custV(){
   $('#custTotal').textContent=fmt0(A.stats.customers||0);
   $('#couponsList').innerHTML=A.codes.map(function(c){var kd=c.kind=='pct'?('خصم '+c.value+'%'):c.kind=='ship'?'توصيل مجاني':('خصم '+fmt(c.value));var mx=Math.max.apply(null,A.codes.map(function(x){return +x.uses||0}).concat([1]));
