@@ -289,11 +289,11 @@ setInterval(unreadScan,5000);
 /* ---- Merchant catalog: customer side loads registered merchants' products ---- */
 const RM={};let RMsig='';
 function loadStoreImgs(){rpc('list_store_images').then(function(r){var m={};(r||[]).forEach(function(x){m[x.store_name]=x.image});var ch=0;stores.forEach(function(s){var n=m[s.n]||null;if((s.img||null)!=n){s.img=n;ch=1}});if(ch&&ROLE=='customer'&&(!document.activeElement||document.activeElement.tagName!='INPUT')&&!CH)render()}).catch(function(){})}
-function loadCatalog(){loadStoreImgs();rpc('list_products2').then(function(rows){var sig=JSON.stringify(rows.map(function(r){return[r.id,r.price,r.stock,r.name,r.store_name,r.old_price,r.image&&r.image.length]}));if(sig==RMsig)return;RMsig=sig;var g={};rows.forEach(function(r){(g[r.merchant_id]=g[r.merchant_id]||[]).push(r)});
+function loadCatalog(){loadStoreImgs();rpc('list_products2').then(function(rows){if(ROLE=='customer'&&Array.isArray(rows)){var lm={};rows.forEach(function(r){lm[r.merchant_id]=1});for(var i=stores.length-1;i>=0;i--){var q=stores[i];if(q.mid&&!lm[q.mid]){delete P[q.id];stores.splice(i,1)}}}var sig=JSON.stringify(rows.map(function(r){return[r.id,r.price,r.stock,r.name,r.store_name,r.old_price,r.image&&r.image.length]}));if(sig==RMsig)return;RMsig=sig;var g={};rows.forEach(function(r){(g[r.merchant_id]=g[r.merchant_id]||[]).push(r)});
 Object.keys(g).forEach(function(mid){var r0=g[mid][0],sd=stores.find(function(x){return x.mid==mid});if(!sd){var id=1000+Object.keys(RM).length;RM[mid]=id;sd={id:id,mid:mid,e:'🏪',c:'#d9f2e4',r:4.8,t:'30-40 د',f:5,promo:''};stores.push(sd)}sd.n=r0.store_name;sd.cat=cats.some(function(c){return c[0]==r0.category})?r0.category:'بقالة';
 P[sd.id]=g[mid].map(function(r){return[r.name,'🛒',+r.price,(r.old_price&&+r.old_price>+r.price)?+r.old_price:0,(r.pcat||'المنتجات'),r.id,r.stock,r.image]})});
 if(ROLE=='customer'&&(!document.activeElement||document.activeElement.tagName!='INPUT')&&!CH)render()}).catch(function(){})}
-if(ROLE=='customer'){setTimeout(loadCatalog,1800);setInterval(loadCatalog,8000)}
+if(ROLE=='customer'){setTimeout(loadCatalog,300);setInterval(loadCatalog,8000)}
 function pic(p,s){if(p[7])return '<img src="'+p[7]+'" onerror="imgFb(this)" style="width:100%;height:100%;object-fit:cover;border-radius:14px">';if(s)return '<img src="'+simg(s)+'" onerror="imgFb(this)" style="width:100%;height:100%;object-fit:cover">';return p[1]}
 /* ---- Merchant: my products ---- */
 S.mt='orders';S.mp=null;
