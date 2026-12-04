@@ -261,8 +261,41 @@ setTimeout(function(){map.invalidateSize()},250);
 document.getElementById('hmloc').onclick=function(){if(D.pos){map.setView(D.pos,16)}else dshow('جاري انتظار إشارة GPS…')}
 }catch(e){document.getElementById('hmap').innerHTML='<div style="padding:60px 16px;text-align:center;color:#888">تعذر عرض الخريطة: '+String(e&&e.message||e).slice(0,80)+'</div>'}};
 
+/* ---- 1.9.6 driver map: customer address, driver position, distance ---- */
+(function(){
+var orig=window.dMapInit2,GC={},OR={},ASK=0;
+function ic(e,bg){return L.divIcon({className:'',html:'<div style="font-size:17px;line-height:26px;text-align:center;width:30px;height:30px;border-radius:50%;background:'+bg+';border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)">'+e+'</div>',iconSize:[30,30],iconAnchor:[15,15]})}
+function hv(a,b){var r=Math.PI/180,dl=(b[0]-a[0])*r,dg=(b[1]-a[1])*r,x=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dg/2)*Math.sin(dg/2);return 12742*Math.asin(Math.sqrt(x))}
+function km(x){return x.toFixed(1)+' كم'}
+function put(k,ll,e,bg){if(DMK[k])DMAP.removeLayer(DMK[k]);DMK[k]=L.marker(ll,{icon:ic(e,bg)}).addTo(DMAP)}
+function upd(o,el){
+if(!DMAP||DMAP._container!==el)return;
+var inf=$d('dmapinfo');if(!inf){inf=document.createElement('div');inf.id='dmapinfo';inf.style.cssText='margin:8px 16px 0;padding:10px 12px;background:#f3faf5;border-radius:12px;font-size:13px;line-height:1.8';el.parentNode.insertBefore(inf,el.nextSibling)}
+var cust=(o.dlat2&&o.dlng2)?[+o.dlat2,+o.dlng2]:(Array.isArray(GC[o.sid])?GC[o.sid]:null);
+var st=(o.slat&&o.slng)?[+o.slat,+o.slng]:null,me=D.pos||null,pts=[];
+if(st){put('s',st,'🏪','#1E9E50');pts.push(st)}
+if(cust){put('d',cust,'🏠','#FF8C1E');pts.push(cust)}
+if(me){put('me',me,'🛵','#2979FF');pts.push(me)}
+if(pts.length>1)DMAP.fitBounds(L.latLngBounds(pts).pad(0.3));
+var h='';
+h+='<div>🏠 <b>عنوان العميل:</b> '+esc(o.address||'—')+'</div>';
+if(!cust)h+='<div style="color:#b26a00">'+(GC[o.sid]==='x'?'تعذر تحديد موقع العميل على الخريطة (العنوان نصي فقط)':'جاري تحديد موقع العميل…')+'</div>';
+if(!me)h+='<div style="color:#b26a00">📍 جاري تحديد موقعك… (فعّل صلاحية الموقع)</div>';
+if(me&&cust){h+='<div>📏 <b>المسافة إليك → العميل:</b> '+km(hv(me,cust))+' (خط مستقيم)'+(OR[o.sid]?' · '+OR[o.sid]+' بالطريق':'')+'</div>'}
+if(me&&st)h+='<div>🏪 <b>المسافة إليك → المتجر:</b> '+km(hv(me,st))+' (خط مستقيم)</div>';
+inf.innerHTML=h;
+if(me&&cust&&!OR[o.sid+'_f']){OR[o.sid+'_f']=1;fetch('https://router.project-osrm.org/route/v1/driving/'+me[1]+','+me[0]+';'+cust[1]+','+cust[0]+'?overview=false').then(function(r){return r.json()}).then(function(j){var rr=j.routes&&j.routes[0];if(rr){OR[o.sid]=(rr.distance/1000).toFixed(1)+' كم · '+Math.max(1,Math.ceil(rr.duration/60))+' د';upd(o,el)}}).catch(function(){})}
+}
+window.dMapInit2=function(o,el){
+orig(o,el);
+upd(o,el);
+if(!(o.dlat2&&o.dlng2)&&!GC[o.sid]&&o.address){GC[o.sid]='p';var parts=String(o.address).split(/[،,]/).map(function(x){return x.trim()}).filter(Boolean),qs=[],i;for(i=0;i<parts.length;i++)qs.push(parts.slice(i).join(', '));if(parts.length>1)qs.push(parts[parts.length-1]);
+(function tryQ(k){if(k>=qs.length){GC[o.sid]='x';return upd(o,el)}fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=ar&countrycodes=sa&q='+encodeURIComponent(qs[k])).then(function(r){return r.json()}).then(function(j){var pt=j&&j[0]?[+j[0].lat,+j[0].lon]:null;if(pt&&(!(o.slat&&o.slng)||hv([+o.slat,+o.slng],pt)<60)){GC[o.sid]=pt;upd(o,el)}else tryQ(k+1)}).catch(function(){tryQ(k+1)})})(0)}
+if(!D.pos&&navigator.geolocation&&Date.now()-ASK>8000){ASK=Date.now();navigator.geolocation.getCurrentPosition(function(p){D.pos=[p.coords.latitude,p.coords.longitude];upd(o,el)},function(){},{enableHighAccuracy:true,timeout:10000})}
+};
 })();
-</script><link rel="stylesheet" href="leaflet.css"><script src="leaflet.js"></script>
+})();
+</script><link rel="stylesheet" href="leaflet.css"><script src="leaflet.js"></script><script>(function(){if(!window.L)return;var u='data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2730%27%20height%3D%2742%27%20viewBox%3D%270%200%2030%2042%27%3E%3Cpath%20d%3D%27M15%201C7.3%201%201%207.2%201%2014.8%201%2025%2015%2041%2015%2041s14-16%2014-26.2C29%207.2%2022.7%201%2015%201z%27%20fill%3D%27%231E9E50%27%20stroke%3D%27%23fff%27%20stroke-width%3D%272%27/%3E%3Ccircle%20cx%3D%2715%27%20cy%3D%2715%27%20r%3D%275.5%27%20fill%3D%27%23fff%27/%3E%3C/svg%3E';L.Icon.Default.prototype._getIconUrl=function(){return u};L.Icon.Default.mergeOptions({iconUrl:u,iconRetinaUrl:u,shadowUrl:'',iconSize:[30,42],iconAnchor:[15,41],popupAnchor:[0,-36],shadowSize:[0,0]})})()</script>
 <style>@font-face{font-family:Tj;src:url(fonts/tajawal-r.ttf);font-weight:400}
 @font-face{font-family:Tj;src:url(fonts/tajawal-b.ttf);font-weight:700}
 @font-face{font-family:Emo;src:url(fonts/emoji.ttf)}
@@ -617,7 +650,7 @@ let hist=[];
 const API='https://tjdupuiwohxjkiqlisuv.supabase.co/rest/v1/rpc/',KEY='sb_publishable_IVtFmB_g5BZN5dR2oLPPJw_3q0-Hjs8';
 function rpc(n,a){const c=new AbortController();const t=setTimeout(()=>c.abort(),8000);return fetch(API+n,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(a||{}),signal:c.signal}).then(r=>r.text().then(x=>{clearTimeout(t);let j=x?JSON.parse(x):true;if(!r.ok)throw new Error((j&&j.message)||'error');return j}))}
 S.reg={};S.stats=null;window.__lastErr='';(function(){var o=rpc;rpc=function(n,a){return o(n,a).catch(function(e){window.__lastErr=n+': '+String(e&&e.message||e).slice(0,70);throw e})}})();
-setTimeout(function(){var b=document.createElement('div');b.style.cssText='position:fixed;right:6px;bottom:2px;z-index:99998;font:10px monospace;color:#999;background:#fff9;padding:2px 5px;border-radius:6px;direction:ltr';b.id='dbgline';b.textContent='v1.9.5';b.onclick=function(){var r=(S.reg&&S.reg[ROLE])?'profile':'no-profile';alert('v1.9.5\nrole: '+ROLE+'\nprofile: '+r+'\ntoken: '+(S.token?'yes':'no')+'\nlast error: '+(window.__lastErr||'none'))};document.body.appendChild(b)},800);
+setTimeout(function(){var b=document.createElement('div');b.style.cssText='position:fixed;right:6px;bottom:2px;z-index:99998;font:10px monospace;color:#999;background:#fff9;padding:2px 5px;border-radius:6px;direction:ltr';b.id='dbgline';b.textContent='v1.9.6';b.onclick=function(){var r=(S.reg&&S.reg[ROLE])?'profile':'no-profile';alert('v1.9.6\nrole: '+ROLE+'\nprofile: '+r+'\ntoken: '+(S.token?'yes':'no')+'\nlast error: '+(window.__lastErr||'none'))};document.body.appendChild(b)},800);
 
 const SMAP={received:0,preparing:1,ready:1,on_way:2,on_the_way:2,delivered:3,rejected:4,cancelled:4},SREV=['received','preparing','on_the_way','delivered','rejected'];
 function poll(){if(S.orders.some(o=>o.pending))return;
