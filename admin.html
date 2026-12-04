@@ -194,7 +194,6 @@ body,h1,h2,h3,button,input,select{font-family:Tj,Emo,"Tajawal",system-ui,sans-se
 .feed-row{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px;flex-wrap:wrap}
 .st-pill{border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800}
 .small{font-size:12.5px}.muted{color:var(--muted)}
-@media(max-width:600px){table{min-width:0}thead{display:none}table,tbody,tr,td{display:block;width:100%}tr{border:1px solid var(--line);border-radius:14px;margin-bottom:10px;padding:8px 12px;background:var(--surface)}td{border:0!important;padding:5px 0;display:flex;justify-content:space-between;gap:10px;align-items:center}td[data-l]::before{content:attr(data-l);color:var(--muted);font-size:12px;font-weight:700}tr.clickable:hover td{background:none}}
 </style></head><body><div id="loginBox" style="display:none;max-width:400px;margin:60px auto"><div class="panel" style="padding:24px"><div class="brand" style="border:0;padding:0 0 12px"><div class="brand-mark">ج</div><div><b style="color:var(--text)">جيبلي</b><span style="color:var(--muted)">لوحة تحكم الإدارة</span></div></div><div class="small muted" style="margin-bottom:6px">كلمة مرور الإدارة</div><input id="pw" type="password" style="width:100%;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--surface)"><button class="btn primary" style="width:100%;justify-content:center;margin-top:12px" onclick="doLogin()">دخول</button></div></div>
 <div class="app" id="appBox" style="display:none">
 <aside class="sidebar">
@@ -213,6 +212,8 @@ body,h1,h2,h3,button,input,select{font-family:Tj,Emo,"Tajawal",system-ui,sans-se
     <button data-nav="customers"><span class="ico">👥</span> العملاء والكوبونات</button>
     <button data-nav="reports"><span class="ico">📊</span> التقارير</button>
     <button data-nav="alerts"><span class="ico">🔔</span> التنبيهات <span id="navAlertBadge" style="margin-inline-start:auto;background:#b91c1c;color:#fff;font-size:11px;border-radius:999px;padding:1px 8px;display:none"></span></button>
+    <button data-nav="withdrawals"><span class="ico">💸</span> السحوبات</button>
+    <button data-nav="tickets"><span class="ico">🎧</span> التذاكر</button>
     <button data-nav="settings"><span class="ico">⚙️</span> الإعدادات</button>
   </nav>
   <div class="side-foot"><b>لوحة إدارة جيبلي</b>كل الأرقام هنا حقيقية من قاعدة البيانات المباشرة للتطبيقات الثلاثة.<div style="margin-top:8px"><button class="btn ghost" style="color:#fdba74;border-color:rgba(249,115,22,.4);min-height:36px;font-size:12.5px" onclick="logout()">تسجيل الخروج</button></div></div>
@@ -293,6 +294,12 @@ body,h1,h2,h3,button,input,select{font-family:Tj,Emo,"Tajawal",system-ui,sans-se
     <div class="panel"><div class="panel-head"><div><h2>مركز التنبيهات</h2><p>تحتاج متابعة الإدارة</p></div><button class="btn" onclick="clearAlerts()">تعليم الكل كمقروء</button></div><div id="alertsList"></div></div>
   </section>
 
+  <section class="section" id="sec-withdrawals">
+    <div class="panel"><div class="panel-head"><div><h2>طلبات سحب السائقين</h2><p>الاعتماد يحرّر التحويل للسائق</p></div></div><div id="wdList"></div></div>
+  </section>
+  <section class="section" id="sec-tickets">
+    <div class="panel"><div class="panel-head"><div><h2>تذاكر الدعم</h2><p>رسائل تصل من تطبيقي السائق والتاجر</p></div></div><div id="tkList"></div></div>
+  </section>
   <section class="section" id="sec-settings">
     <div class="panel" style="max-width:520px"><div class="panel-head"><div><h2>إعدادات المنصة</h2><p>تنعكس على التطبيقات الثلاثة فورًا</p></div></div>
       <div class="row" style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)"><span>عمولة المنصة %</span><input id="s_com" type="number" style="width:100px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--surface)"></div>
@@ -311,11 +318,12 @@ body,h1,h2,h3,button,input,select{font-family:Tj,Emo,"Tajawal",system-ui,sans-se
   <div class="detail-grid" id="mGrid"></div>
   <h3 style="font-size:15px;margin-bottom:4px">رحلة الطلب عبر التطبيقات</h3>
   <div class="timeline" id="mTimeline"></div>
+  <div id="mExtra" style="margin-top:14px"></div>
 </div></div>
 <div id="toast"></div>
 <script>
 var API='https://tjdupuiwohxjkiqlisuv.supabase.co/rest/v1/rpc/',KEY='sb_publishable_IVtFmB_g5BZN5dR2oLPPJw_3q0-Hjs8';
-function rpc(n,a){return fetch(API+n,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(a||{})}).then(function(r){return r.text().then(function(x){var j=x?JSON.parse(x):true;if(!r.ok)throw new Error((j&&j.message)||'error');return j})})}
+function rpc(n,a){return fetch(API+n,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(a||{})}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.message||'error');return j})})}
 var $=function(q){return document.querySelector(q)},$$=function(q){return Array.prototype.slice.call(document.querySelectorAll(q))};
 var T=localStorage.getItem('jat')||null,tab='overview',A={orders:[],merchants:[],drivers:[],codes:[],settings:[],stats:{}},OF='all',Q='',READ={};
 var esc=function(s){return String(s==null?'':s).replace(/</g,'&lt;')};
@@ -335,9 +343,9 @@ function comm(){var s=A.settings.filter(function(x){return x.key=='commission_pc
 function dpay(){var s=A.settings.filter(function(x){return x.key=='driver_payout'})[0];return +(s&&s.value||12)}
 function loadAll(manual){
   Promise.all([
-    rpc('admin_stats',{p_token:T}),rpc('admin_orders',{p_token:T}),rpc('admin_merchants',{p_token:T}),rpc('admin_drivers',{p_token:T}),rpc('admin_list_codes',{p_token:T}),rpc('admin_settings',{p_token:T})
+    rpc('admin_stats',{p_token:T}),rpc('admin_orders',{p_token:T}),rpc('admin_merchants',{p_token:T}),rpc('admin_drivers',{p_token:T}),rpc('admin_list_codes',{p_token:T}),rpc('admin_settings',{p_token:T}),rpc('admin_withdrawals',{p_token:T}),rpc('admin_tickets',{p_token:T})
   ]).then(function(rs){
-    A.stats=(rs[0]&&rs[0][0])||{};A.orders=rs[1]||[];A.merchants=rs[2]||[];A.drivers=rs[3]||[];A.codes=rs[4]||[];A.settings=rs[5]||[];
+    A.stats=(rs[0]&&rs[0][0])||{};A.orders=rs[1]||[];A.merchants=rs[2]||[];A.drivers=rs[3]||[];A.codes=rs[4]||[];A.settings=rs[5]||[];A.wd=rs[6]||[];A.tk=rs[7]||[];
     A.orders.sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at)});
     fillStatic();renderTab();
     var now=new Date(),hh=now.getHours()%12||12;
@@ -385,6 +393,9 @@ function openOrder(id){var o=A.orders.filter(function(x){return x.id==id})[0];if
   $('#mGrid').innerHTML='<div><small>الإجمالي</small><b>'+fmt(o.total)+'</b></div><div><small>عمولة جيبلي ('+comm()+'%)</small><b>'+fmt((+o.total||0)*comm()/100)+'</b></div><div><small>الأصناف</small>'+its+'</div><div><small>العنوان</small>'+esc(o.address||'—')+'</div>'+(o.note?'<div style="grid-column:1/-1"><small>ملاحظة العميل</small>'+esc(o.note)+'</div>':'');
   var steps=['received','preparing','ready','on_the_way','delivered'],cur=steps.indexOf(o.status=='on_way'?'on_the_way':o.status);
   $('#mTimeline').innerHTML=o.status=='rejected'?'<div class="ti on">✕ أُلغي الطلب</div>':steps.map(function(s,i){return '<div class="ti'+(i<=cur?' on':'')+'">'+STN[s]+'</div>'}).join('');
+  var canRe=['delivered','rejected','cancelled'].indexOf(o.status)<0;
+  $('#mExtra').innerHTML=(canRe?'<div style="padding:12px;border:1px solid var(--line);border-radius:12px"><b style="font-size:14px">إعادة إسناد الطلب</b><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><select id="rsDriver" style="flex:1;min-width:140px;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 8px;background:var(--surface)">'+A.drivers.map(function(d){return '<option value="'+d.id+'">'+esc(d.name||d.phone||d.id)+'</option>'}).join('')+'</select><input id="rsReason" placeholder="سبب إعادة الإسناد" style="flex:2;min-width:160px;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--surface)"><button class="btn" onclick="reassign('+o.id+')">إسناد</button></div><p class="small muted" style="margin:6px 0 0">يُسجَّل في سجل التدقيق ويظهر للسائق الجديد فورًا</p></div>':'')+'<div id="mAudit" style="margin-top:10px"></div>';
+  loadAudit(o.id);
   $('#orderModal').classList.add('open')}
 function driversV(){
   $('#drvTotal').textContent=fmt0(A.drivers.length);
@@ -432,17 +443,24 @@ function alertsV(){var L=alerts();$('#alertsList').innerHTML=L.length?L.map(func
 function clearAlerts(){alerts().forEach(function(a){READ[a.k]=1});alertsV();var ab=$('#navAlertBadge');ab.style.display='none'}
 function settingsV(){var g=function(k){var s=A.settings.filter(function(x){return x.key==k})[0];return s?s.value:''};$('#s_com').value=g('commission_pct');$('#s_fee').value=g('delivery_fee');$('#s_free').value=g('free_over');$('#s_drv').value=g('driver_payout')}
 function saveS(){var kv=[['commission_pct',$('#s_com').value],['delivery_fee',$('#s_fee').value],['free_over',$('#s_free').value],['driver_payout',$('#s_drv').value]];var ch=Promise.resolve();kv.forEach(function(p){ch=ch.then(function(){return rpc('admin_set_setting',{p_token:T,p_key:p[0],p_value:p[1]})})});ch.then(function(){toast('تم الحفظ');loadAll()}).catch(err)}
-var TITLES={overview:['نظرة عامة على المنظومة','كل الأرقام من الخادم المباشر'],orders:['كل الطلبات','بث موحّد بين التطبيقات الثلاثة'],drivers:['السائقون','السائقون المسجلون وحالتهم'],merchants:['التجار والمتاجر','التفعيل والإيقاف ينعكسان فورًا'],customers:['العملاء والكوبونات','الكوبونات تعمل الآن · المحفظة قريبًا'],reports:['التقارير','مبيعات وذروة وأصناف'],alerts:['التنبيهات','ما يحتاج متابعة الإدارة'],settings:['الإعدادات','عمولة ورسوم وأجور']};
+var TITLES={overview:['نظرة عامة على المنظومة','كل الأرقام من الخادم المباشر'],orders:['كل الطلبات','بث موحّد بين التطبيقات الثلاثة'],drivers:['السائقون','السائقون المسجلون وحالتهم'],merchants:['التجار والمتاجر','التفعيل والإيقاف ينعكسان فورًا'],customers:['العملاء والكوبونات','الكوبونات تعمل الآن · المحفظة قريبًا'],reports:['التقارير','مبيعات وذروة وأصناف'],alerts:['التنبيهات','ما يحتاج متابعة الإدارة'],withdrawals:['طلبات السحب','اعتماد تحويلات السائقين'],tickets:['تذاكر الدعم','رسائل السائقين والتجار'],settings:['الإعدادات','عمولة ورسوم وأجور']};
 function renderTab(){$$('.section').forEach(function(s){s.classList.remove('active')});var sec=$('#sec-'+tab);if(sec)sec.classList.add('active');
   $$('#mainNav button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-nav')==tab)});
   var t=TITLES[tab];if(t){$('#pageTitle').textContent=t[0];$('#pageSub').textContent=t[1]}
-  ({overview:overviewV,orders:ordersV,drivers:driversV,merchants:merchV,customers:custV,reports:reportsV,alerts:alertsV,settings:settingsV})[tab]();addLabels()}
-function addLabels(){$$('table').forEach(function(t){var h=[].map.call(t.querySelectorAll('thead th'),function(x){return x.textContent});t.querySelectorAll('tbody tr').forEach(function(r){[].forEach.call(r.children,function(td,i){if(h[i]&&!td.getAttribute('data-l'))td.setAttribute('data-l',h[i])})})})}
+  ({overview:overviewV,orders:ordersV,drivers:driversV,merchants:merchV,customers:custV,reports:reportsV,alerts:alertsV,withdrawals:withdrawalsV,tickets:ticketsV,settings:settingsV})[tab]()}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-nav]');if(b){tab=b.getAttribute('data-nav');renderTab()}
   var g=e.target.closest('[data-goto]');if(g){tab=g.getAttribute('data-goto');renderTab()}
   var c=e.target.closest('#orderFilters .chip');if(c){OF=c.getAttribute('data-filter');$$('#orderFilters .chip').forEach(function(x){x.classList.toggle('active',x==c)});ordersV()}
   if(e.target.id=='orderModal')$('#orderModal').classList.remove('open')});
 $('#globalSearch').addEventListener('input',function(e){Q=e.target.value.trim();if(tab!='orders'){tab='orders';renderTab()}else ordersV()});
+function withdrawalsV(){var L=A.wd||[],el=$('#wdList');if(!el)return;
+  el.innerHTML=L.length?L.map(function(w){return '<div class="alert-row"><div style="flex:1"><b>'+esc(w.driver_name||'سائق')+'</b> <span class="muted small">'+esc(w.driver_phone||'')+'</span><div class="small muted">'+dstr(w.created_at)+(w.note?' · '+esc(w.note):'')+'</div></div><b>'+fmt(w.amount)+'</b>'+(w.status=='pending'?'<button class="btn" onclick="wdGo('+w.id+',true)">اعتماد</button><button class="btn" style="background:#fdecec;color:#c00" onclick="wdGo('+w.id+',false)">رفض</button>':'<span class="chip">'+({approved:'معتمد',rejected:'مرفوض'}[w.status]||w.status)+'</span>')+'</div>'}).join(''):'<div class="empty">لا توجد طلبات سحب</div>'}
+function wdGo(id,ok){var note='';if(!ok)note=prompt('سبب الرفض (اختياري)')||'';rpc('admin_decide_withdrawal',{p_token:T,p_id:id,p_approve:ok,p_note:note||null}).then(function(){toast(ok?'تم الاعتماد':'تم الرفض');loadAll()}).catch(err)}
+function ticketsV(){var L=A.tk||[],el=$('#tkList');if(!el)return;
+  el.innerHTML=L.length?L.map(function(t){return '<div class="alert-row"><div style="flex:1"><b>'+esc(t.subject||'تذكرة')+'</b><div class="small muted">'+esc(t.name||'')+' · '+esc(t.role||'')+' · '+esc(t.phone||'')+' · '+dstr(t.created_at)+'</div><p class="small" style="margin:4px 0 0">'+esc(t.body||'')+'</p></div>'+(t.status=='open'?'<button class="btn" onclick="tkClose('+t.id+')">إغلاق</button>':'<span class="chip">مغلقة</span>')+'</div>'}).join(''):'<div class="empty">لا توجد تذاكر</div>'}
+function tkClose(id){rpc('admin_close_ticket',{p_token:T,p_id:id}).then(function(){toast('تم الإغلاق');loadAll()}).catch(err)}
+function reassign(id){var d=$('#rsDriver').value,r=($('#rsReason').value||'').trim();if(!d)return toast('اختر سائقًا');rpc('admin_reassign_order',{p_token:T,p_order:id,p_driver:d,p_reason:r||null}).then(function(){toast('تمت إعادة الإسناد');$('#orderModal').classList.remove('open');loadAll()}).catch(function(e){toast('تعذر: '+((e&&e.message)||''))})}
+function loadAudit(id){rpc('admin_audit',{p_token:T,p_order:id}).then(function(rs){var el=$('#mAudit');if(!el)return;el.innerHTML=rs&&rs.length?'<b style="font-size:13px">سجل التدقيق</b>'+rs.map(function(a){return '<div class="small muted" style="padding:4px 0;border-top:1px dashed var(--line)">'+dstr(a.at)+' — '+esc(a.action||'')+(a.reason?' · '+esc(a.reason):'')+'</div>'}).join(''):''}).catch(function(){})}
 function start(){$('#loginBox').style.display='none';$('#appBox').style.display='grid';loadAll()}
 if(T)start();else showLogin();
 </script></body></html>
