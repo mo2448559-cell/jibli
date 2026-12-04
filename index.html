@@ -386,6 +386,8 @@ function reg(r,after){S.mode='cust';S.regRole=r;S.after=after||null;S.view='reg'
 
 function save(){try{localStorage.setItem('jb',JSON.stringify({o:S.orders,a:S.addr,r:S.reg,t:S.token}))}catch(e){}}
 try{let d=JSON.parse(localStorage.getItem('jb')||'null');if(d){S.orders=d.o||[];S.addr=d.a||S.addr;S.reg=d.r||{};S.token=d.t||null}}catch(e){}
+if(!S.token&&S.reg&&S.reg[ROLE]){delete S.reg[ROLE];try{save()}catch(e){}}
+setTimeout(function(){if(S.token&&S.reg&&S.reg[ROLE]&&S.mode!='admin')rpc('session_profile',{p_token:S.token}).catch(function(e){if(/auth/.test(String(e&&e.message||''))){delete S.reg[ROLE];S.token=null;save();S.view=null;render();toast('انتهت الجلسة، سجّل دخولك من جديد')}})},600);
 function toast(t){let x=$('#toast');x.textContent=t;x.className='toast s';setTimeout(()=>x.className='toast',1800)}
 function cartCount(){return Object.values(S.cart).reduce((a,l)=>a+l.q,0)}
 function cartSub(){return Object.values(S.cart).reduce((a,l)=>a+l.q*l.p,0)}
