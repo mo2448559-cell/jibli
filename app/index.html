@@ -84,6 +84,7 @@ body{font-family:Tj,sans-serif;background:var(--bg);color:var(--t);height:100dvh
 .bar button svg{width:26px;height:26px}
 .cartbar{position:absolute;bottom:66px;left:14px;right:14px;background:var(--brand);color:#fff;border-radius:18px;padding:13px 16px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 10px 26px rgba(159,18,57,.35);cursor:pointer;z-index:55;font-weight:700}
 .fab{position:absolute;bottom:126px;inset-inline-start:16px;width:52px;height:52px;border-radius:50%;background:var(--brand);border:0;box-shadow:0 8px 22px rgba(159,18,57,.4);cursor:pointer;z-index:56;display:flex;align-items:center;justify-content:center}
+.cfab{inset-inline-start:auto;inset-inline-end:16px;background:rgba(159,18,57,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.55);box-shadow:0 6px 18px rgba(0,0,0,.18)}.cbd{position:absolute;top:-4px;inset-inline-end:-4px;min-width:20px;height:20px;border-radius:10px;background:#E7C77E;color:#5a0c24;font-size:.72rem;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 5px;border:2px solid #fff}
 .fab svg{width:24px;height:24px}
 .btn{width:100%;background:var(--brand);color:#fff;border:0;border-radius:14px;padding:14px;font-size:1rem;font-weight:700;cursor:pointer;margin-top:12px}
 .btn:disabled{opacity:.5}
@@ -173,13 +174,13 @@ function chg(pid,d){const l=S.cart.lines[pid];if(!l)return;l.q+=d;if(l.q<=0)dele
 function dockRender(){
   const tabs=[["home","الرئيسية",IC.home],["stores","المتاجر",IC.store],["hist","طلباتي",IC.rcpt],["acc","حسابي",IC.user]];
   let h='<div class="bar">'+tabs.map(t=>`<button class="${S.tab==t[0]?"on":""}" onclick="go('${t[0]}')">${t[2]}${t[1]}</button>`).join("")+"</div>";
-  if(cartCount()&&S.tab!=="cart")h+=`<div class="cartbar" onclick="go('cart')"><span>السلة · ${cartCount()} منتج</span><span>${money(cartSub())} ← أكمل الطلب</span></div>`;
+  if(cartCount()&&S.tab!=="cart")h+=`<button class="fab cfab" onclick="go('cart')" aria-label="السلة"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.4a1 1 0 0 0 1 .8h8.8a1 1 0 0 0 1-.8L20 8H6"/></svg><span class="cbd">${cartCount()}</span></button>`;
   if(["home","stores","hist","acc","store"].includes(S.tab))h+=`<button class="fab" onclick="openBot()" aria-label="المساعد">${IC.spark}</button>`;
   dock.innerHTML=h}
 function go(t){S.tab=t;S.fee=null;render()}
 async function render(){dockRender();
   if(S.tab==="login")return vLogin();
-  if(!S.token&&["cart","hist","track"].includes(S.tab)){S.after=S.tab;S.tab="login";return vLogin()}
+  if(!S.token&&["hist","track"].includes(S.tab)){S.after=S.tab;S.tab="login";return vLogin()}
   if(S.tab==="home")return vHome();
   if(S.tab==="stores")return vStores();
   if(S.tab==="store")return vStore();
@@ -232,7 +233,7 @@ async function doSignup(){const n=$("#sn").value.trim(),p=$("#sp").value.replace
     S.token=tok;S.name=n;save();toast("تم إنشاء الحساب");const nx=S.after||"home";S.after="";S.tab=nx;render();
   }catch(x){b.disabled=false;er.textContent=/phone exists/i.test(x.message)?"رقم الجوال مسجّل بالفعل، سجّل دخولك":x.message}}
 /* ---------- home ---------- */
-function catImageFor(c){c=c||"";if(/مطعم|مطاعم|برجر|شاورما|أكل|اكل|وجبات/.test(c))return "cat_restaurant.jpg";if(/حلو|مخبز|كيك/.test(c))return "cat_dessert.jpg";if(/مقه|مقا|قهو|كافيه|كوفي/.test(c))return "cat_coffee.jpg";if(/صيدل|دواء|أدوية|ادوية/.test(c))return "cat_pharmacy.jpg";if(/جمال|عناية|تجميل/.test(c))return "cat_beauty.jpg";return "cat_grocery.jpg"}
+function catImageFor(c){c=c||"";if(/مطعم|مطاعم|برجر|شاورما|أكل|اكل|وجبات/.test(c))return "cat_restaurant.jpg";if(/حلو|مخبز|كيك/.test(c))return "cat_dessert.jpg";if(/مقه|مقا|قهو|كافيه|كوفي/.test(c))return "cat_coffee.jpg";if(/صيدل|دواء|أدوية|ادوية/.test(c))return "cat_pharmacy.jpg";if(/جمال|عناية|تجميل/.test(c))return "cat_beauty.jpg";if(/خضار|خضر|فواك/.test(c))return "cat_veg.jpg";if(/لحوم|لحم|دواجن|دجاج/.test(c))return "cat_meat.jpg";if(/مخبوز|خبز/.test(c))return "cat_bakery.jpg";if(/مشروب|عصير|عصائر/.test(c))return "cat_drinks.jpg";if(/ألبان|البان|لبن|جبن|بيض/.test(c))return "cat_dairy.jpg";if(/منزل|تنظيف|منظفات/.test(c))return "cat_home.jpg";return "cat_grocery.jpg"}
 function promoSrc(p,k){const im=p&&p.image?(""+p.image):"";if(im.indexOf("asset:")===0)return "assets/"+im.slice(6);if(im.indexOf("data:")===0||im.indexOf("http")===0)return im;return "assets/promo"+((k%3)+1)+".jpg"}
 function storeImg(s){return (S.storeImgs&&S.storeImgs[s.store_name])||((s.image&&s.image!=="null")?s.image:"")}
 function storeCards(list){if(!list.length)return '<div class="note">لا توجد متاجر الآن</div>';
@@ -303,6 +304,7 @@ async function vCart(){const lines=S.cart.lines,keys=Object.keys(lines);
   let h=`<div class="hdr"><div class="row"><button class="back" onclick="openStore('${esc(S.cart.store)}')">→</button><b style="font-size:1.1rem;flex:1">سلة ${esc(S.cart.store)}</b></div></div>`;
   h+=keys.map(k=>{const l=lines[k];return `<div class="prow"><div class="inf"><b>${esc(l.n)}</b><div class="pr">${money(l.p*l.q)}</div></div>
     <div class="stepper"><button onclick="chg(${k},1)">+</button><span>${l.q}</span><button onclick="chg(${k},-1)">−</button></div></div>`}).join("");
+  if(!S.token){h+='<div style="padding:14px 16px;background:#fff;margin:14px 16px 0;border-radius:16px"><div class="rowb"><span>المجموع الفرعي</span><span>'+money(cartSub())+'</span></div><div class="note" style="padding:8px">سجّل دخولك عند إكمال الطلب لاختيار العنوان وحساب التوصيل</div></div><div style="padding:14px 16px 20px"><button class="btn" onclick="S.after=\'cart\';S.tab=\'login\';render()">متابعة وإكمال الطلب</button></div>';main.innerHTML=h;return}
   h+='<div class="sec">عنوان التوصيل</div><div id="az" style="padding:0 16px"><div class="note" style="padding:10px">جاري جلب عناوينك…</div></div>';
   h+='<div style="padding:0 16px"><input class="fld" id="cn" placeholder="ملاحظات للمتجر (اختياري)"></div>';
   h+='<div style="padding:14px 16px;background:#fff;margin:14px 16px 0;border-radius:16px" id="sm"></div>';
