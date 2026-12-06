@@ -235,7 +235,7 @@ async function doSignup(){const n=$("#sn").value.trim(),p=$("#sp").value.replace
   }catch(x){b.disabled=false;er.textContent=/phone exists/i.test(x.message)?"رقم الجوال مسجّل بالفعل، سجّل دخولك":x.message}}
 /* ---------- home ---------- */
 function catImageFor(c){c=c||"";if(/مطعم|مطاعم|برجر|شاورما|أكل|اكل|وجبات/.test(c))return "cat_restaurant.jpg";if(/حلو|مخبز|كيك/.test(c))return "cat_dessert.jpg";if(/مقه|مقا|قهو|كافيه|كوفي/.test(c))return "cat_coffee.jpg";if(/صيدل|دواء|أدوية|ادوية/.test(c))return "cat_pharmacy.jpg";if(/جمال|عناية|تجميل/.test(c))return "cat_beauty.jpg";if(/خضار|خضر|فواك/.test(c))return "cat_veg.jpg";if(/لحوم|لحم|دواجن|دجاج/.test(c))return "cat_meat.jpg";if(/مخبوز|خبز/.test(c))return "cat_bakery.jpg";if(/مشروب|عصير|عصائر/.test(c))return "cat_drinks.jpg";if(/ألبان|البان|لبن|جبن|بيض/.test(c))return "cat_dairy.jpg";if(/منزل|تنظيف|منظفات/.test(c))return "cat_home.jpg";return "cat_grocery.jpg"}
-function promoSrc(p,k){const im=p&&p.image?(""+p.image):"";if(im.indexOf("asset:")===0)return "assets/"+im.slice(6);if(im.indexOf("data:")===0||im.indexOf("http")===0)return im;return "assets/promo"+((k%3)+1)+".jpg"}
+function promoSrc(p,k){const im=p&&p.image?(""+p.image):"";if(im.indexOf("asset:")===0)return "assets/"+im.slice(6);if(im.indexOf("data:")===0||im.indexOf("http")===0)return im;return ""}
 function storeImg(s){return (S.storeImgs&&S.storeImgs[s.store_name])||((s.image&&s.image!=="null")?s.image:"")}
 function storeCards(list){if(!list.length)return '<div class="note">لا توجد متاجر الآن</div>';
   return list.map(s=>{const img=storeImg(s);
@@ -261,7 +261,7 @@ async function vHome(){S.selCat="";S.q="";
   <div class="search">${IC.pin}<input placeholder="ابحث عن مطعم أو بقالة" oninput="filterStores(this.value)"></div></div>
   <div id="hp"><div class="note">جاري التحميل…</div></div>`;
   let promos=[],stores=[];
-  try{promos=await rpc("list_home_content",{p_kind:"promo"})||[]}catch(e){}
+  try{promos=(await rpc("list_home_content",{p_kind:"promo"})||[]).filter(p=>p&&p.image)}catch(e){}
   try{stores=await rpc("list_stores3")||[]}catch(e){}
   S.stores=stores;S.promos=promos;
   let h='<div class="promo">'+promos.map((p,k)=>`<div class="p" onclick="promoGo(${k})"><img src="${promoSrc(p,k)}" loading="lazy"><div class="ov"></div><b>${esc(p.title)}</b><span class="cta">اطلب الآن</span></div>`).join("")+"</div>"+(promos.length>1?'<div class="pdots" id="pdots">'+promos.map((p,k)=>'<i class="'+(k?'':'on')+'"></i>').join("")+"</div>":"");
