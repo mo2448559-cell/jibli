@@ -97,6 +97,7 @@ body{font-family:Tj,sans-serif;background:var(--bg);color:var(--t);height:100dvh
 .dlg{position:fixed;inset:0;background:rgba(20,8,12,.45);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px}
 .dlg .box{background:#fff;border-radius:20px;padding:18px;width:100%;max-width:420px;max-height:82dvh;overflow-y:auto}
 .dlg h3{font-size:1.05rem;margin-bottom:10px}
+.lnk{color:var(--brand);text-align:center;font-size:.95rem;padding:16px 0 4px;cursor:pointer}
 .gbtn{margin-inline-start:auto;background:var(--acc);color:#3a2a08;border:0;border-radius:18px;padding:8px 14px;font-weight:800;font-size:.8rem;cursor:pointer;white-space:nowrap}
 .dlg.sheet{align-items:flex-end;justify-content:center;padding:0}
 .bsheet{background:#fff;border-radius:26px 26px 0 0;width:100%;max-width:560px;max-height:88dvh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -10px 34px rgba(0,0,0,.28);animation:bup .22s ease-out}
@@ -193,6 +194,7 @@ function vLogin(){main.innerHTML=`<div class="center">
   <input class="fld" id="lw" type="password" dir="ltr" style="text-align:left" placeholder="كلمة السر">
   <div class="err" id="le"></div>
   <button class="btn" onclick="doLogin()">دخول</button>
+  <div class="lnk" onclick="vSignup()">ليس لديك حساب؟ إنشاء حساب جديد</div>
   <button class="btn alt" style="margin-top:10px" onclick="S.after='';go('home')">تصفّح كضيف</button></div>`}
 async function doLogin(){const p=$("#lp").value.trim(),w=$("#lw").value;
   if(!p||!w)return $("#le").textContent="اكتب رقم الجوال وكلمة السر";
@@ -201,6 +203,31 @@ async function doLogin(){const p=$("#lp").value.trim(),w=$("#lw").value;
     if(!row||!row.token)throw new Error("بيانات الدخول غير صحيحة");
     S.token=row.token;S.name=(row.profile&&row.profile.name)||"";save();const nx=S.after||"home";S.after="";S.tab=nx;render();
   }catch(e){$("#le").textContent=e.message}}
+/* ---------- signup ---------- */
+function vSignup(){main.innerHTML=`<div class="center">
+  <div class="logo">${W}</div>
+  <b style="font-size:1.4rem;color:var(--brand)">إنشاء حساب</b>
+  <p style="color:var(--m);font-size:.85rem;margin:6px 0 16px">سجّل بياناتك وابدأ الطلب</p>
+  <input class="fld" id="sn" placeholder="الاسم">
+  <input class="fld" id="sp" inputmode="tel" dir="ltr" style="text-align:left" placeholder="رقم الجوال">
+  <input class="fld" id="sw" type="password" dir="ltr" style="text-align:left" placeholder="كلمة المرور (6 أحرف على الأقل)">
+  <input class="fld" id="sa" placeholder="العنوان">
+  <input class="fld" id="se" inputmode="email" dir="ltr" style="text-align:left" placeholder="البريد (اختياري)">
+  <div class="err" id="le"></div>
+  <button class="btn" id="sb" onclick="doSignup()">إنشاء</button>
+  <div class="lnk" onclick="S.tab='login';render()">لديك حساب؟ تسجيل الدخول</div>
+  <button class="btn alt" style="margin-top:10px" onclick="S.after='';go('home')">تصفّح كضيف</button></div>`}
+async function doSignup(){const n=$("#sn").value.trim(),p=$("#sp").value.replace(/[\s-]/g,""),w=$("#sw").value,a=$("#sa").value.trim(),e=$("#se").value.trim();
+  const er=$("#le");er.textContent="";
+  if(!n||!p||!w||!a)return er.textContent="الرجاء تعبئة كل الحقول";
+  if(!/^\+?\d{8,15}$/.test(p))return er.textContent="رقم الجوال غير صحيح";
+  if(w.length<6)return er.textContent="كلمة المرور 6 أحرف على الأقل";
+  const b=$("#sb");b.disabled=true;
+  try{const r=await rpc("signup_customer",{p_name:n,p_phone:p,p_password:w,p_address:a,p_email:e||null});
+    const tok=String(Array.isArray(r)?r[0]:r).replace(/^"+|"+$/g,"");
+    if(!tok||tok==="true"||tok==="null")throw new Error("تعذر إنشاء الحساب، حاول مرة أخرى");
+    S.token=tok;S.name=n;save();toast("تم إنشاء الحساب");const nx=S.after||"home";S.after="";S.tab=nx;render();
+  }catch(x){b.disabled=false;er.textContent=/phone exists/i.test(x.message)?"رقم الجوال مسجّل بالفعل، سجّل دخولك":x.message}}
 /* ---------- home ---------- */
 function catImageFor(c){c=c||"";if(/مطعم|مطاعم|برجر|شاورما|أكل|اكل|وجبات/.test(c))return "cat_restaurant.jpg";if(/حلو|مخبز|كيك/.test(c))return "cat_dessert.jpg";if(/مقه|مقا|قهو|كافيه|كوفي/.test(c))return "cat_coffee.jpg";if(/صيدل|دواء|أدوية|ادوية/.test(c))return "cat_pharmacy.jpg";if(/جمال|عناية|تجميل/.test(c))return "cat_beauty.jpg";return "cat_grocery.jpg"}
 function promoSrc(p,k){const im=p&&p.image?(""+p.image):"";if(im.indexOf("asset:")===0)return "assets/"+im.slice(6);if(im.indexOf("data:")===0||im.indexOf("http")===0)return im;return "assets/promo"+((k%3)+1)+".jpg"}
