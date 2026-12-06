@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#9F1239">
+<title>توصيله</title>
+<link rel="manifest" href="manifest.json">
+<style>
+@font-face{font-family:Tj;src:url(fonts/tajawal-r.ttf);font-weight:400}
+@font-face{font-family:Tj;src:url(fonts/tajawal-b.ttf);font-weight:700}
+:root{
+  --brand:#9F1239;--brand-l:#B3204A;--brand-d:#6E0C28;--acc:#E7C77E;--acc-d:#7A5C14;--tint:#FCE7EC;
+  --bg:#F7F3F4;--sf:#fff;--t:#1d1216;--m:#7a6c71;--line:#eadde1;--green:#1E9E50;--red:#DD3333;--orange:#FF8C1E;
+  --sh:0 6px 24px rgba(110,12,40,.08)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+button,input,textarea{font-family:inherit}
+body{font-family:Tj,sans-serif;background:var(--bg);color:var(--t);height:100dvh;overflow:hidden}
+#app{height:100dvh;display:flex;flex-direction:column;max-width:560px;margin:0 auto;background:var(--bg);position:relative}
+#main{flex:1;overflow-y:auto;padding-bottom:110px}
+.hdr{background:linear-gradient(135deg,var(--brand-l),var(--brand-d));color:#fff;padding:14px 16px 16px;border-radius:0 0 24px 24px;position:sticky;top:0;z-index:50}
+.hdr .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hdr b{font-size:1.3rem;font-weight:700}
+.hdr small{opacity:.85;font-size:.75rem;display:block}
+.back{background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:12px;width:38px;height:38px;font-size:17px;flex:none;cursor:pointer}
+.search{margin:12px 0 0;display:flex;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:0 12px;color:var(--m)}
+.search input{flex:1;border:0;outline:0;background:none;font-size:.95rem;color:var(--t);min-height:44px}
+.sec{padding:18px 16px 8px;font-weight:700;font-size:1.05rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px 16px}
+.promo{display:flex;gap:12px;overflow-x:auto;padding:8px 16px;scrollbar-width:none}
+.promo::-webkit-scrollbar{display:none}
+.promo .p{flex:0 0 78%;background:linear-gradient(135deg,var(--brand),var(--brand-d));color:#fff;border-radius:18px;padding:18px 16px;min-height:96px;box-shadow:var(--sh)}
+.promo .p b{font-size:1.05rem;display:block;margin-bottom:4px}
+.promo .p span{font-size:.8rem;opacity:.85}
+.card{background:var(--sf);border-radius:16px;padding:14px;box-shadow:var(--sh);cursor:pointer}
+.card b{display:block;font-size:.95rem;margin-bottom:3px}
+.card small{color:var(--m);font-size:.75rem}
+.tag{display:inline-block;background:var(--tint);color:var(--brand);font-size:.68rem;border-radius:8px;padding:2px 8px;margin-top:6px}
+.off{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:10px 12px;margin:0 16px 8px;box-shadow:var(--sh);cursor:pointer}
+.off img{width:54px;height:54px;border-radius:12px;object-fit:cover;background:var(--tint)}
+.off .offp{color:var(--brand);font-weight:700;font-size:.85rem}
+.prow{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:10px 12px;margin:0 16px 8px;box-shadow:var(--sh)}
+.prow img{width:56px;height:56px;border-radius:12px;object-fit:cover;background:var(--tint)}
+.prow .inf{flex:1;min-width:0}
+.prow b{font-size:.9rem;display:block}
+.prow small{color:var(--m);font-size:.72rem}
+.prow .pr{color:var(--brand);font-weight:700;font-size:.9rem}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{width:30px;height:30px;border-radius:10px;border:0;background:var(--tint);color:var(--brand);font-size:16px;font-weight:700;cursor:pointer}
+.stepper span{min-width:18px;text-align:center;font-weight:700}
+.addb{background:var(--brand);color:#fff;border:0;border-radius:10px;padding:7px 14px;font-size:.8rem;font-weight:700;cursor:pointer}
+.bar{position:absolute;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px 12px;z-index:60}
+.bar button{background:none;border:0;color:var(--m);font-size:.68rem;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;flex:1}
+.bar button.on{color:var(--brand);font-weight:700}
+.bar button svg{width:26px;height:26px}
+.cartbar{position:absolute;bottom:66px;left:14px;right:14px;background:var(--brand);color:#fff;border-radius:18px;padding:13px 16px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 10px 26px rgba(159,18,57,.35);cursor:pointer;z-index:55;font-weight:700}
+.fab{position:absolute;bottom:126px;inset-inline-start:16px;width:52px;height:52px;border-radius:50%;background:var(--brand);border:0;box-shadow:0 8px 22px rgba(159,18,57,.4);cursor:pointer;z-index:56;display:flex;align-items:center;justify-content:center}
+.fab svg{width:24px;height:24px}
+.btn{width:100%;background:var(--brand);color:#fff;border:0;border-radius:14px;padding:14px;font-size:1rem;font-weight:700;cursor:pointer;margin-top:12px}
+.btn:disabled{opacity:.5}
+.btn.alt{background:var(--tint);color:var(--brand)}
+.fld{width:100%;border:1px solid var(--line);border-radius:14px;padding:13px 14px;font-size:.95rem;margin-top:10px;background:#fff;outline:0;color:var(--t)}
+.fld:focus{border-color:var(--brand)}
+.center{max-width:340px;margin:0 auto;padding:40px 24px;text-align:center}
+.note{color:var(--m);font-size:.85rem;text-align:center;padding:30px 16px}
+.err{color:var(--red);font-size:.8rem;margin-top:8px;min-height:1em}
+.toast{position:absolute;bottom:190px;left:50%;transform:translateX(-50%);background:#231a1e;color:#fff;border-radius:12px;padding:10px 18px;font-size:.85rem;z-index:99;box-shadow:var(--sh);white-space:nowrap}
+.dlg{position:fixed;inset:0;background:rgba(20,8,12,.45);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px}
+.dlg .box{background:#fff;border-radius:20px;padding:18px;width:100%;max-width:420px;max-height:82dvh;overflow-y:auto}
+.dlg h3{font-size:1.05rem;margin-bottom:10px}
+.msg{display:flex;margin:6px 0}
+.msg .b{max-width:82%;border-radius:14px;padding:9px 12px;font-size:.88rem;line-height:1.5;white-space:pre-wrap}
+.msg.me{justify-content:flex-start}
+.msg.me .b{background:var(--green);color:#fff}
+.msg.bot{justify-content:flex-end}
+.msg.bot .b{background:#EEF1EF;color:#1d1216}
+.chip{display:flex;align-items:center;gap:6px;background:var(--brand);color:#fff;border:0;border-radius:12px;padding:10px 12px;font-size:.8rem;font-weight:700;margin-top:6px;width:100%;cursor:pointer;text-align:start}
+.addr{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:14px;padding:12px;margin-top:8px;cursor:pointer;background:#fff}
+.addr.on{border-color:var(--brand);background:var(--tint)}
+.rowb{display:flex;justify-content:space-between;font-size:.9rem;padding:4px 0}
+.rowb.tot{font-weight:700;font-size:1.05rem;border-top:1px solid var(--line);margin-top:6px;padding-top:10px}
+.ocard{background:#fff;border-radius:16px;padding:14px;margin:0 16px 10px;box-shadow:var(--sh)}
+.ocard b{font-size:.95rem}
+.ocard .st{color:var(--brand);font-size:.85rem;font-weight:700}
+.old{color:var(--m);text-decoration:line-through;font-size:.72rem;font-weight:400;margin-inline-start:4px}
+.logo{width:74px;height:74px;border-radius:24px;background:linear-gradient(135deg,var(--brand-l),var(--brand-d));display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+.logo svg{width:40px;height:40px}
+</style>
+</head>
+<body>
+<div id="app"><div id="main"></div><div id="dock"></div></div>
+<script>
+"use strict";
+const API="https://tjdupuiwohxjkiqlisuv.supabase.co/rest/v1/rpc/";
+const AIF="https://tjdupuiwohxjkiqlisuv.supabase.co/functions/v1/support_ai";
+const KEY="sb_publishable_IVtFmB_g5BZN5dR2oLPPJw_3q0-Hjs8";
+const $=s=>document.querySelector(s), main=$("#main"), dock=$("#dock");
+const S={token:localStorage.jt||"", name:localStorage.jn||"", stores:[], curStore:"", prods:[], tab:"home",
+  cart:JSON.parse(localStorage.jc||'{"store":"","lines":{}}'), fee:null, addr:null, hist:[]};
+function save(){localStorage.jt=S.token;localStorage.jn=S.name;localStorage.jc=JSON.stringify(S.cart)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function money(d){d=+d||0;return (d%1?d.toFixed(2):(""+d))+" ر.س"}
+function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;$("#app").appendChild(e);setTimeout(()=>e.remove(),2400)}
+async function rpc(n,a){const r=await fetch(API+n,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(a||{})});
+  const x=await r.text();let j;try{j=x?JSON.parse(x):true}catch(e){j=x}
+  if(!r.ok)throw new Error((j&&j.message)||"خطأ بالاتصال");if(j&&j.error)throw new Error(j.error);return j}
+const IC={
+ home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9 21v-6h6v6"/></svg>',
+ store:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16l-1.2 4.5H5.2z"/><path d="M5 11.5V21h14v-9.5"/><path d="M9 21v-5h6v5"/></svg>',
+ rcpt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21z"/><path d="M9 8h6M9 12h6"/></svg>',
+ user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>',
+ spark:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2c.7 4.8 2.6 7.4 8 8-5.4.6-7.3 3.2-8 8-.7-4.8-2.6-7.4-8-8 5.4-.6 7.3-3.2 8-8z"/></svg>',
+ pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>'};
+const W='<svg viewBox="0 0 24 24" fill="#E7C77E"><path d="M12 2c.7 4.8 2.6 7.4 8 8-5.4.6-7.3 3.2-8 8-.7-4.8-2.6-7.4-8-8 5.4-.6 7.3-3.2 8-8z"/></svg>';
+function cartCount(){let n=0;for(const k in S.cart.lines)n+=S.cart.lines[k].q;return n}
+function cartSub(){let t=0;for(const k in S.cart.lines)t+=S.cart.lines[k].q*S.cart.lines[k].p;return t}
+function addTo(store,pid,n,p,stock){if(S.cart.store&&S.cart.store!==store){if(!confirm("السلة فيها منتجات من متجر آخر. نفضي السلة ونبدأ من هنا؟"))return;S.cart={store:"",lines:{}}}
+  S.cart.store=store;const l=S.cart.lines[pid]||(S.cart.lines[pid]={n:n,p:p,q:0});if(l.q>=(stock||99)){toast("وصلت للحد المتاح");return}l.q++;save();render();toast("أُضيف للسلة ✅")}
+function chg(pid,d){const l=S.cart.lines[pid];if(!l)return;l.q+=d;if(l.q<=0)delete S.cart.lines[pid];if(!Object.keys(S.cart.lines).length)S.cart.store="";save();render()}
+function dockRender(){
+  const tabs=[["home","الرئيسية",IC.home],["stores","المتاجر",IC.store],["hist","طلباتي",IC.rcpt],["acc","حسابي",IC.user]];
+  let h='<div class="bar">'+tabs.map(t=>`<button class="${S.tab==t[0]?"on":""}" onclick="go('${t[0]}')">${t[2]}${t[1]}</button>`).join("")+"</div>";
+  if(cartCount()&&S.tab!=="cart")h+=`<div class="cartbar" onclick="go('cart')"><span>السلة · ${cartCount()} منتج</span><span>${money(cartSub())} ← أكمل الطلب</span></div>`;
+  if(["home","stores","hist","acc","store"].includes(S.tab))h+=`<button class="fab" onclick="openBot()" aria-label="المساعد">${IC.spark}</button>`;
+  dock.innerHTML=h}
+function go(t){S.tab=t;S.fee=null;render()}
+async function render(){dockRender();
+  if(S.tab==="login")return vLogin();
+  if(!S.token){S.tab="login";return vLogin()}
+  if(S.tab==="home")return vHome();
+  if(S.tab==="stores")return vStores();
+  if(S.tab==="store")return vStore();
+  if(S.tab==="cart")return vCart();
+  if(S.tab==="hist")return vHist();
+  if(S.tab==="acc")return vAcc();
+}
+/* ---------- login ---------- */
+function vLogin(){main.innerHTML=`<div class="center">
+  <div class="logo">${W}</div>
+  <b style="font-size:1.5rem;color:var(--brand)">توصيله</b>
+  <p style="color:var(--m);font-size:.85rem;margin:6px 0 18px">كل احتياجات بيتك توصل لبابك</p>
+  <input class="fld" id="lp" inputmode="tel" dir="ltr" style="text-align:left" placeholder="05xxxxxxxx">
+  <input class="fld" id="lw" type="password" dir="ltr" style="text-align:left" placeholder="كلمة السر">
+  <div class="err" id="le"></div>
+  <button class="btn" onclick="doLogin()">دخول</button></div>`}
+async function doLogin(){const p=$("#lp").value.trim(),w=$("#lw").value;
+  if(!p||!w)return $("#le").textContent="اكتب رقم الجوال وكلمة السر";
+  try{const r=await rpc("login",{p_role:"customer",p_phone:p,p_password:w});
+    const row=Array.isArray(r)?r[0]:r;
+    if(!row||!row.token)throw new Error("بيانات الدخول غير صحيحة");
+    S.token=row.token;S.name=(row.profile&&row.profile.name)||"";save();S.tab="home";render();
+  }catch(e){$("#le").textContent=e.message}}
+/* ---------- home ---------- */
+async function vHome(){main.innerHTML=`<div class="hdr"><div class="row"><div><b>توصيله</b><small>أهلاً ${esc(S.name||"ضيف")} · التوصيل خلال ٣٠ د.</small></div></div>
+  <div class="search">${IC.pin}<input placeholder="ابحث عن مطعم أو بقالة" oninput="q=this.value"></div></div>
+  <div id="hp"><div class="note">جاري التحميل…</div></div>`;
+  let promos=[],stores=[];
+  try{promos=await rpc("list_home_content",{p_kind:"promo"})||[]}catch(e){}
+  try{stores=await rpc("list_stores3")||[]}catch(e){}
+  S.stores=stores;
+  let h="";
+  if(promos&&promos.length)h+='<div class="sec">عروض اليوم</div><div class="promo">'+promos.map(p=>`<div class="p"><b>${esc(p.title)}</b><span>${esc(p.sub||"")}</span></div>`).join("")+"</div>";
+  h+='<div class="sec">المتاجر</div><div class="grid" id="sg">'+storeCards(stores)+"</div>";
+  $("#hp").innerHTML=h}
+function storeCards(list){if(!list.length)return '<div class="note" style="grid-column:1/-1">لا توجد متاجر الآن</div>';
+  return list.map(s=>`<div class="card" onclick="openStore('${esc(s.store_name)}')">
+    <b>${esc(s.store_name)}</b><small>${esc(s.category||"")} · حد أدنى ${money(s.min_order||0)}</small>
+    <span class="tag">${s.open?"مفتوح الآن":"مغلق"}${s.verified?" · موثّق ✓":""}${s.rating?" · ★"+s.rating:""}</span></div>`).join("")}
+/* ---------- stores tab ---------- */
+async function vStores(){main.innerHTML='<div class="hdr"><div class="row"><b style="font-size:1.1rem">المتاجر</b></div></div><div id="sb"><div class="note">جاري التحميل…</div></div>';
+  let stores=[];try{stores=await rpc("list_stores3")||[]}catch(e){}
+  S.stores=stores;$("#sb").innerHTML='<div class="grid" style="padding-top:14px">'+storeCards(stores)+"</div>"}
+/* ---------- store ---------- */
+async function openStore(name){S.tab="store";S.curStore=name;render()}
+async function vStore(){main.innerHTML=`<div class="hdr"><div class="row"><button class="back" onclick="go('home')">→</button><b style="font-size:1.1rem;flex:1">${esc(S.curStore)}</b></div></div><div id="pl"><div class="note">جاري التحميل…</div></div>`;
+  let prods=[];try{prods=await rpc("list_products3",{p_store:S.curStore})||[]}catch(e){$("#pl").innerHTML='<div class="note">'+esc(e.message)+"</div>";return}
+  S.prods=prods;
+  const cats={};prods.forEach(p=>{(cats[p.cat||"الكل"]=cats[p.cat||"الكل"]||[]).push(p)});
+  let h="";
+  for(const c in cats){h+='<div class="sec">'+esc(c)+"</div>"+cats[c].map(p=>{const l=S.cart.store===S.curStore&&S.cart.lines[p.id];
+    return `<div class="prow">${p.img?`<img src="${esc(p.img)}" loading="lazy" onerror="this.style.display='none'">`:""}
+    <div class="inf"><b>${esc(p.n)}</b><div class="pr">${money(p.p)}${p.old?`<span class="old">${money(p.old)}</span>`:""}${p.stock<=0?' <small style="color:var(--red)">نفد</small>':""}</div></div>
+    ${l?`<div class="stepper"><button onclick="chg(${p.id},1)">+</button><span>${l.q}</span><button onclick="chg(${p.id},-1)">−</button></div>`
+       :`<button class="addb" ${p.stock<=0?"disabled":""} onclick="addTo('${esc(S.curStore)}',${p.id},'${esc(p.n).replace(/'/g,"")}',${p.p},${p.stock})">أضف</button>`}</div>`}).join("")}
+  $("#pl").innerHTML=h||'<div class="note">لا توجد منتجات</div>'}
+/* ---------- cart / checkout ---------- */
+async function vCart(){const lines=S.cart.lines,keys=Object.keys(lines);
+  if(!keys.length){main.innerHTML='<div class="hdr"><div class="row"><button class="back" onclick="go(\'home\')">→</button><b style="font-size:1.1rem;flex:1">السلة</b></div></div><div class="note">السلة فاضية، اطلب من المتاجر</div>';return}
+  let h=`<div class="hdr"><div class="row"><button class="back" onclick="openStore('${esc(S.cart.store)}')">→</button><b style="font-size:1.1rem;flex:1">سلة ${esc(S.cart.store)}</b></div></div>`;
+  h+=keys.map(k=>{const l=lines[k];return `<div class="prow"><div class="inf"><b>${esc(l.n)}</b><div class="pr">${money(l.p*l.q)}</div></div>
+    <div class="stepper"><button onclick="chg(${k},1)">+</button><span>${l.q}</span><button onclick="chg(${k},-1)">−</button></div></div>`}).join("");
+  h+='<div class="sec">عنوان التوصيل</div><div id="az" style="padding:0 16px"><div class="note" style="padding:10px">جاري جلب عناوينك…</div></div>';
+  h+='<div style="padding:0 16px"><input class="fld" id="cn" placeholder="ملاحظات للمتجر (اختياري)"></div>';
+  h+='<div style="padding:14px 16px;background:#fff;margin:14px 16px 0;border-radius:16px" id="sm"></div>';
+  h+='<div style="padding:0 16px 20px"><div class="err" id="ce"></div><button class="btn" id="pb" onclick="place()">تأكيد الطلب · كاش عند الاستلام</button></div>';
+  main.innerHTML=h;loadAddrs();summary()}
+async function loadAddrs(){let list=[];try{list=await rpc("list_addresses",{p_token:S.token})||[]}catch(e){}
+  const az=$("#az");if(!az)return;
+  let h=list.map(a=>`<div class="addr ${S.addr&&S.addr.id===a.id?"on":""}" onclick='pickAddr(${JSON.stringify(a).replace(/'/g,"&#39;")})'><span style="color:var(--brand)">${IC.pin}</span><div><b style="font-size:.88rem">${esc(a.label)}</b><br><small style="color:var(--m)">${esc(a.address)}</small></div></div>`).join("");
+  h+=`<button class="btn alt" onclick="useGps()">📍 استخدم موقعي الحالي</button>`;
+  az.innerHTML=h||'<div class="note" style="padding:10px">لا توجد عناوين محفوظة</div>'+h}
+function pickAddr(a){S.addr=a;S.fee=null;vCart()}
+function useGps(){if(!navigator.geolocation)return toast("المتصفح لا يدعم تحديد الموقع");
+  toast("جاري تحديد موقعك…");
+  navigator.geolocation.getCurrentTimeout?0:0;
+  navigator.geolocation.getCurrentPosition(async pos=>{const la=pos.coords.latitude,ln=pos.coords.longitude;
+    let label="موقعي",txt="إحداثيات "+la.toFixed(5)+", "+ln.toFixed(5);
+    S.addr={id:0,label:label,address:txt,lat:la,lon:ln};S.fee=null;vCart();
+  },()=>toast("تعذر تحديد موقعك، فعّل الموقع للمتصفح"),{enableHighAccuracy:true,timeout:12000})}
+async function summary(){const sm=$("#sm");if(!sm)return;const sub=cartSub();
+  if(!S.addr){sm.innerHTML='<div class="rowb"><span>المجموع الفرعي</span><span>'+money(sub)+'</span></div><div class="note" style="padding:8px">اختر العنوان لحساب رسوم التوصيل</div>';return}
+  sm.innerHTML='<div class="rowb"><span>المجموع الفرعي</span><span>'+money(sub)+'</span></div><div class="rowb"><span>التوصيل</span><span>جاري الحساب…</span></div>';
+  try{const q=await rpc("quote_delivery",{p_token:S.token,p_store:S.cart.store,p_sub:sub,p_lat:S.addr.lat,p_lng:S.addr.lon,p_road_km:null});
+    if(q.out_of_range){S.fee=null;sm.innerHTML+='<div class="err">العنوان خارج نطاق التوصيل لهذا المتجر (الحد الأقصى '+(q.max_km||60)+' كم)</div>';return}
+    S.fee=+q.fee;
+    sm.innerHTML=`<div class="rowb"><span>المجموع الفرعي</span><span>${money(sub)}</span></div>
+      <div class="rowb"><span>التوصيل</span><span>${money(S.fee)}</span></div>
+      <div class="rowb tot"><span>الإجمالي</span><span>${money(sub+S.fee)}</span></div>`;
+  }catch(e){sm.innerHTML+='<div class="err">'+esc(e.message)+"</div>"}}
+async function place(){const ce=$("#ce");ce.textContent="";
+  if(!S.addr){ce.textContent="اختر عنوان التوصيل أولاً";return}
+  if(S.fee==null){ce.textContent="انتظر حساب رسوم التوصيل";return}
+  $("#pb").disabled=true;
+  try{const items=Object.keys(S.cart.lines).map(k=>({n:S.cart.lines[k].n,e:"🛒",q:S.cart.lines[k].q,p:S.cart.lines[k].p,pid:+k}));
+    const short=await rpc("check_cart",{p_items:items.map(i=>({pid:i.pid,q:i.q}))});
+    const bad=(short||[]).filter(r=>r.active===false||(r.left!=null&&r.left<=0)).map(r=>r.name||"منتج");
+    if(bad.length){ce.textContent="غير متوفر الآن: "+bad.join("، ")+". عدّل السلة";$("#pb").disabled=false;return}
+    const id=await rpc("place_order4",{p_token:S.token,p_store:S.cart.store,p_items:items,p_address:S.addr.address,
+      p_code:"",p_lat:S.addr.lat,p_lng:S.addr.lon,p_road_km:null,p_notes:$("#cn").value.trim()||null,p_change_for:null,
+      p_wallet_use:0,p_schedule_at:null,p_subst:"call",p_contactless:false,p_for_name:null,p_for_phone:null,p_referral:null});
+    S.cart={store:"",lines:{}};save();toast("تم استلام طلبك ✅ رقم #"+id);S.tab="hist";render();
+  }catch(e){ce.textContent=(""+e.message).indexOf("out of range")>=0?"العنوان خارج نطاق التوصيل لهذا المتجر":e.message;$("#pb").disabled=false}}
+/* ---------- orders ---------- */
+const ST={pending:"قيد المراجعة",accepted:"المتجر يجهّز طلبك",preparing:"المتجر يجهّز طلبك",ready:"جاهز، بانتظار المندوب",picked:"المندوب في الطريق إليك",delivering:"المندوب في الطريق إليك",delivered:"تم التوصيل",cancelled:"ملغي",canceled:"ملغي",rejected:"مرفوض"};
+async function vHist(){main.innerHTML='<div class="hdr"><div class="row"><b style="font-size:1.1rem">طلباتي</b></div></div><div id="oh"><div class="note">جاري التحميل…</div></div>';
+  let rows=[];try{rows=await rpc("my_orders3",{p_token:S.token})||[]}catch(e){$("#oh").innerHTML='<div class="note">'+esc(e.message)+"</div>";return}
+  if(!rows.length){$("#oh").innerHTML='<div class="note">لا توجد طلبات بعد</div>';return}
+  $("#oh").innerHTML='<div style="padding-top:14px"></div>'+rows.map(r=>{const items=(r.items||[]).map(i=>esc(i.n)+" ×"+i.q).join("، ");
+    return `<div class="ocard"><b>#${r.id} · ${esc(r.store_name)}</b>
+    <div style="color:var(--m);font-size:.8rem;padding-top:3px">${items}</div>
+    <div style="padding-top:6px"><span class="st">${ST[r.status]||esc(r.status)}</span> · ${money(r.total)}</div></div>`}).join("")}
+/* ---------- account ---------- */
+async function vAcc(){main.innerHTML=`<div class="hdr"><div class="row"><b style="font-size:1.1rem">حسابي</b></div></div>
+  <div style="padding:18px 16px">
+  <div class="ocard" style="margin:0 0 10px"><b>${esc(S.name||"ضيف")}</b></div>
+  <button class="btn alt" onclick="localStorage.clear();location.reload()">تسجيل الخروج</button></div>`}
+/* ---------- bot ---------- */
+let botOpen=false;
+function openBot(){if(botOpen)return;botOpen=true;
+  const d=document.createElement("div");d.className="dlg";d.id="bd";
+  d.innerHTML=`<div class="box"><h3>🤖 المساعد</h3><div id="blog" style="min-height:180px;max-height:46dvh;overflow-y:auto">
+    <div class="msg bot"><div class="b">أهلاً! اسألني عن التوصيل أو الدفع أو منتج معيّن، وأقارن لك الأسعار.</div></div></div>
+    <input class="fld" id="bq" placeholder="اكتب سؤالك" onkeydown="if(event.key==='Enter')botSend()">
+    <div style="display:flex;gap:8px"><button class="btn" style="flex:1" onclick="botSend()">إرسال</button>
+    <button class="btn alt" style="flex:0 0 90px" onclick="closeBot()">إغلاق</button></div></div>`;
+  document.body.appendChild(d);$("#bq").focus()}
+function closeBot(){const d=$("#bd");if(d)d.remove();botOpen=false}
+function botSay(t,me){const l=$("#blog");if(!l)return;l.insertAdjacentHTML("beforeend",`<div class="msg ${me?"me":"bot"}"><div class="b">${esc(t)}</div></div>`);l.scrollTop=l.scrollHeight}
+function chipSay(store,pid,name,price){const l=$("#blog");if(!l)return;
+  const b=document.createElement("button");b.className="chip";b.textContent="🛒 "+name+" · "+store+" · "+price;
+  b.onclick=()=>{addTo(store,+pid,name,parseFloat(price)||0,99);closeBot();openStore(store)};l.appendChild(b);l.scrollTop=l.scrollHeight}
+const CHIPRE=/\[منتج:([^:\]]+):([0-9]+):([^:\]]+):([^:\]]+)\]/g;
+async function botSend(){const q=$("#bq").value.trim();if(!q)return;$("#bq").value="";botSay(q,true);
+  botSay("يكتب…",false);const typing=$("#blog").lastChild;
+  try{const r=await fetch(AIF,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},
+      body:JSON.stringify({token:S.token,message:q,history:S.hist.slice(-8)})});
+    const j=await r.json();typing.remove();
+    if(j&&j.reply){
+      const chips=[];let m;CHIPRE.lastIndex=0;while((m=CHIPRE.exec(j.reply)))chips.push(m);
+      const text=j.reply.replace(CHIPRE,"").trim();
+      S.hist.push({role:"user",text:q},{role:"bot",text});
+      if(text)botSay(text,false);
+      chips.forEach(c=>chipSay(c[1],c[2],c[3],c[4]));
+    }else if(j&&j.reason==="cap"){botSay("وصلت للحد اليومي من أسئلة المساعد. جرّب بكرة أو كلم الدعم.",false)}
+    else botSay("مش قادر أرد دلوقتي، جرّب تاني.",false);
+  }catch(e){typing.remove();botSay("الشبكة تعبت، جرّب تاني.",false)}}
+go(localStorage.jt?"home":"login");
+</script>
+</body>
+</html>
