@@ -97,13 +97,30 @@ body{font-family:Tj,sans-serif;background:var(--bg);color:var(--t);height:100dvh
 .dlg{position:fixed;inset:0;background:rgba(20,8,12,.45);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px}
 .dlg .box{background:#fff;border-radius:20px;padding:18px;width:100%;max-width:420px;max-height:82dvh;overflow-y:auto}
 .dlg h3{font-size:1.05rem;margin-bottom:10px}
+.dlg.sheet{align-items:flex-end;justify-content:center;padding:0}
+.bsheet{background:#fff;border-radius:26px 26px 0 0;width:100%;max-width:560px;max-height:88dvh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -10px 34px rgba(0,0,0,.28);animation:bup .22s ease-out}
+@keyframes bup{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.bhead{display:flex;align-items:center;gap:12px;padding:14px 18px;background:linear-gradient(135deg,var(--brand),var(--brand-d));position:relative}
+.bav{width:56px;height:56px;border-radius:50%;background:var(--tint);border:2.5px solid var(--acc);display:flex;align-items:center;justify-content:center;flex:0 0 56px}
+.bav img{width:40px;height:40px;object-fit:contain}
+.bttl{color:#fff;font-weight:800;font-size:1.15rem;line-height:1.3}
+.bsub{color:var(--acc);font-size:.75rem}
+.bx{position:absolute;inset-inline-end:14px;top:14px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:1rem;cursor:pointer}
+.bbody{padding:14px 16px 4px;overflow-y:auto;flex:1;min-height:160px;max-height:42dvh}
+.bqs{display:flex;gap:8px;overflow-x:auto;padding:6px 16px 8px;scrollbar-width:none}
+.bqs::-webkit-scrollbar{display:none}
+.qchip{flex:0 0 auto;background:var(--tint);color:var(--brand);border:1.5px solid var(--brand);border-radius:20px;padding:7px 14px;font-size:.8rem;font-weight:700;cursor:pointer;white-space:nowrap}
+.brow{display:flex;gap:10px;align-items:center;padding:6px 16px 16px}
+.brow input{flex:1;border:1.5px solid color-mix(in srgb,var(--brand) 28%,#fff);background:var(--tint);border-radius:28px;padding:13px 18px;font-size:.95rem;outline:0;color:var(--t)}
+.bsend{flex:0 0 52px;width:52px;height:52px;border-radius:50%;border:0;background:var(--brand);color:#fff;font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.bsend svg{width:22px;height:22px;transform:scaleX(-1)}
 #map{height:240px;border-radius:16px;margin:0 16px 10px;z-index:1}
 .msg{display:flex;margin:6px 0}
-.msg .b{max-width:82%;border-radius:14px;padding:9px 12px;font-size:.88rem;line-height:1.5;white-space:pre-wrap}
+.msg .b{max-width:82%;border-radius:14px;padding:10px 14px;font-size:.9rem;line-height:1.5;white-space:pre-wrap}
 .msg.me{justify-content:flex-start}
-.msg.me .b{background:var(--green);color:#fff}
+.msg.me .b{background:var(--brand);color:#fff;border-radius:18px 18px 18px 6px}
 .msg.bot{justify-content:flex-end}
-.msg.bot .b{background:#EEF1EF;color:#1d1216}
+.msg.bot .b{background:color-mix(in srgb,var(--acc) 38%,#fff);color:#2b1d12;border-radius:18px 18px 6px 18px}
 .chip{display:flex;align-items:center;gap:6px;background:var(--brand);color:#fff;border:0;border-radius:12px;padding:10px 12px;font-size:.8rem;font-weight:700;margin-top:6px;width:100%;cursor:pointer;text-align:start}
 .addr{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:14px;padding:12px;margin-top:8px;cursor:pointer;background:#fff}
 .addr.on{border-color:var(--brand);background:var(--tint)}
@@ -326,13 +343,15 @@ async function vAcc(){main.innerHTML=`<div class="hdr"><div class="row"><b style
 /* ---------- bot ---------- */
 let botOpen=false;
 function openBot(){if(botOpen)return;botOpen=true;
-  const d=document.createElement("div");d.className="dlg";d.id="bd";
-  d.innerHTML=`<div class="box"><h3>🤖 المساعد</h3><div id="blog" style="min-height:180px;max-height:46dvh;overflow-y:auto">
-    <div class="msg bot"><div class="b">أهلاً! اسألني عن التوصيل أو الدفع أو منتج معيّن، وأقارن لك الأسعار.</div></div></div>
-    <input class="fld" id="bq" placeholder="اكتب سؤالك" onkeydown="if(event.key==='Enter')botSend()">
-    <div style="display:flex;gap:8px"><button class="btn" style="flex:1" onclick="botSend()">إرسال</button>
-    <button class="btn alt" style="flex:0 0 90px" onclick="closeBot()">إغلاق</button></div></div>`;
-  document.body.appendChild(d);$("#bq").focus()}
+  const d=document.createElement("div");d.className="dlg sheet";d.id="bd";
+  d.onclick=e=>{if(e.target===d)closeBot()};
+  const qs=[["📦 فين طلبي؟","فين طلبي؟"],["🍔 رشحلي مطعم","رشحلي مطعم"],["💳 الدفع","الدفع"],["🎧 موظف","موظف"]];
+  d.innerHTML=`<div class="bsheet"><div class="bhead"><div class="bav"><img src="assets/assistant_mascot.png" alt=""></div><div><div class="bttl">مساعدك الذكي</div><div class="bsub">● متصل الآن</div></div><button class="bx" onclick="closeBot()" aria-label="إغلاق">✕</button></div>
+    <div class="bbody" id="blog"><div class="msg bot"><div class="b">أهلاً بيك! أنا مساعدك الذكي 👋 اسألني عن أي طلب، أو دلني على اللي نفسك فيه وأرشحلك أحسن المتاجر. ولو احتجت موظف، اكتب "موظف".</div></div></div>
+    <div class="bqs">${qs.map((q,i)=>`<button class="qchip" onclick="botQ(${i})">${q[0]}</button>`).join("")}</div>
+    <div class="brow"><input id="bq" placeholder="اكتب سؤالك..." onkeydown="if(event.key==='Enter')botSend()"><button class="bsend" onclick="botSend()" aria-label="إرسال"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg></button></div></div>`;
+  window.BQS=qs;document.body.appendChild(d);$("#bq").focus()}
+function botQ(i){$("#bq").value=window.BQS[i][1];botSend()}
 function closeBot(){const d=$("#bd");if(d)d.remove();botOpen=false}
 function botSay(t,me){const l=$("#blog");if(!l)return;l.insertAdjacentHTML("beforeend",`<div class="msg ${me?"me":"bot"}"><div class="b">${esc(t)}</div></div>`);l.scrollTop=l.scrollHeight}
 function chipSay(store,pid,name,price){const l=$("#blog");if(!l)return;
