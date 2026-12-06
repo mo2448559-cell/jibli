@@ -277,6 +277,7 @@ async function botSend(){const q=$("#bq").value.trim();if(!q)return;$("#bq").val
     }else if(j&&j.reason==="cap"){botSay("وصلت للحد اليومي من أسئلة المساعد. جرّب بكرة أو كلم الدعم.",false)}
     else botSay("مش قادر أرد دلوقتي، جرّب تاني.",false);
   }catch(e){typing.remove();botSay("الشبكة تعبت، جرّب تاني.",false)}}
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 go(localStorage.jt?"home":"login");
 </script>
 </body>
