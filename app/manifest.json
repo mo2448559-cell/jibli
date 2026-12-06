@@ -1,0 +1,14 @@
+{
+  "name": "توصيله",
+  "short_name": "توصيله",
+  "start_url": "./",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#F7F3F4",
+  "theme_color": "#9F1239",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}
