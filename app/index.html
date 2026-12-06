@@ -25,6 +25,8 @@ body{font-family:Tj,sans-serif;background:var(--bg);color:var(--t);height:100dvh
 .back{background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:12px;width:38px;height:38px;font-size:17px;flex:none;cursor:pointer}
 .search{margin:12px 0 0;display:flex;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:0 12px;color:var(--m)}
 .search input{flex:1;border:0;outline:0;background:none;font-size:.95rem;color:var(--t);min-height:44px}
+.search svg{width:20px;height:20px;flex:none}
+.addr svg{width:22px;height:22px;flex:none}
 .sec{padding:18px 16px 8px;font-weight:700;font-size:1.05rem}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px 16px}
 .promo{display:flex;gap:12px;overflow-x:auto;padding:8px 16px;scrollbar-width:none}
@@ -118,6 +120,7 @@ function addTo(store,pid,n,p,stock){if(S.cart.store&&S.cart.store!==store){if(!c
   S.cart.store=store;const l=S.cart.lines[pid]||(S.cart.lines[pid]={n:n,p:p,q:0});if(l.q>=(stock||99)){toast("وصلت للحد المتاح");return}l.q++;save();render();toast("أُضيف للسلة ✅")}
 function chg(pid,d){const l=S.cart.lines[pid];if(!l)return;l.q+=d;if(l.q<=0)delete S.cart.lines[pid];if(!Object.keys(S.cart.lines).length)S.cart.store="";save();render()}
 function dockRender(){
+  if(!S.token){dock.innerHTML="";return}
   const tabs=[["home","الرئيسية",IC.home],["stores","المتاجر",IC.store],["hist","طلباتي",IC.rcpt],["acc","حسابي",IC.user]];
   let h='<div class="bar">'+tabs.map(t=>`<button class="${S.tab==t[0]?"on":""}" onclick="go('${t[0]}')">${t[2]}${t[1]}</button>`).join("")+"</div>";
   if(cartCount()&&S.tab!=="cart")h+=`<div class="cartbar" onclick="go('cart')"><span>السلة · ${cartCount()} منتج</span><span>${money(cartSub())} ← أكمل الطلب</span></div>`;
