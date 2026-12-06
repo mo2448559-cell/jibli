@@ -97,6 +97,7 @@ body{font-family:Tj,sans-serif;background:var(--bg);color:var(--t);height:100dvh
 .dlg{position:fixed;inset:0;background:rgba(20,8,12,.45);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px}
 .dlg .box{background:#fff;border-radius:20px;padding:18px;width:100%;max-width:420px;max-height:82dvh;overflow-y:auto}
 .dlg h3{font-size:1.05rem;margin-bottom:10px}
+.gbtn{margin-inline-start:auto;background:var(--acc);color:#3a2a08;border:0;border-radius:18px;padding:8px 14px;font-weight:800;font-size:.8rem;cursor:pointer;white-space:nowrap}
 .dlg.sheet{align-items:flex-end;justify-content:center;padding:0}
 .bsheet{background:#fff;border-radius:26px 26px 0 0;width:100%;max-width:560px;max-height:88dvh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -10px 34px rgba(0,0,0,.28);animation:bup .22s ease-out}
 @keyframes bup{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
@@ -166,7 +167,6 @@ function addTo(store,pid,n,p,stock){if(S.cart.store&&S.cart.store!==store){if(!c
   S.cart.store=store;const l=S.cart.lines[pid]||(S.cart.lines[pid]={n:n,p:p,q:0});if(l.q>=(stock||99)){toast("وصلت للحد المتاح");return}l.q++;save();render();toast("أُضيف للسلة ✅")}
 function chg(pid,d){const l=S.cart.lines[pid];if(!l)return;l.q+=d;if(l.q<=0)delete S.cart.lines[pid];if(!Object.keys(S.cart.lines).length)S.cart.store="";save();render()}
 function dockRender(){
-  if(!S.token){dock.innerHTML="";return}
   const tabs=[["home","الرئيسية",IC.home],["stores","المتاجر",IC.store],["hist","طلباتي",IC.rcpt],["acc","حسابي",IC.user]];
   let h='<div class="bar">'+tabs.map(t=>`<button class="${S.tab==t[0]?"on":""}" onclick="go('${t[0]}')">${t[2]}${t[1]}</button>`).join("")+"</div>";
   if(cartCount()&&S.tab!=="cart")h+=`<div class="cartbar" onclick="go('cart')"><span>السلة · ${cartCount()} منتج</span><span>${money(cartSub())} ← أكمل الطلب</span></div>`;
@@ -175,7 +175,7 @@ function dockRender(){
 function go(t){S.tab=t;S.fee=null;render()}
 async function render(){dockRender();
   if(S.tab==="login")return vLogin();
-  if(!S.token){S.tab="login";return vLogin()}
+  if(!S.token&&["cart","hist","track"].includes(S.tab)){S.after=S.tab;S.tab="login";return vLogin()}
   if(S.tab==="home")return vHome();
   if(S.tab==="stores")return vStores();
   if(S.tab==="store")return vStore();
@@ -192,13 +192,14 @@ function vLogin(){main.innerHTML=`<div class="center">
   <input class="fld" id="lp" inputmode="tel" dir="ltr" style="text-align:left" placeholder="05xxxxxxxx">
   <input class="fld" id="lw" type="password" dir="ltr" style="text-align:left" placeholder="كلمة السر">
   <div class="err" id="le"></div>
-  <button class="btn" onclick="doLogin()">دخول</button></div>`}
+  <button class="btn" onclick="doLogin()">دخول</button>
+  <button class="btn alt" style="margin-top:10px" onclick="S.after='';go('home')">تصفّح كضيف</button></div>`}
 async function doLogin(){const p=$("#lp").value.trim(),w=$("#lw").value;
   if(!p||!w)return $("#le").textContent="اكتب رقم الجوال وكلمة السر";
   try{const r=await rpc("login",{p_role:"customer",p_phone:p,p_password:w});
     const row=Array.isArray(r)?r[0]:r;
     if(!row||!row.token)throw new Error("بيانات الدخول غير صحيحة");
-    S.token=row.token;S.name=(row.profile&&row.profile.name)||"";save();S.tab="home";render();
+    S.token=row.token;S.name=(row.profile&&row.profile.name)||"";save();const nx=S.after||"home";S.after="";S.tab=nx;render();
   }catch(e){$("#le").textContent=e.message}}
 /* ---------- home ---------- */
 function catImageFor(c){c=c||"";if(/مطعم|مطاعم|برجر|شاورما|أكل|اكل|وجبات/.test(c))return "cat_restaurant.jpg";if(/حلو|مخبز|كيك/.test(c))return "cat_dessert.jpg";if(/مقه|مقا|قهو|كافيه|كوفي/.test(c))return "cat_coffee.jpg";if(/صيدل|دواء|أدوية|ادوية/.test(c))return "cat_pharmacy.jpg";if(/جمال|عناية|تجميل/.test(c))return "cat_beauty.jpg";return "cat_grocery.jpg"}
@@ -224,7 +225,7 @@ async function loadOffers(stores){const out=[];
   const box=$("#offs");if(!box||S.tab!=="home"||!out.length)return;
   box.innerHTML='<div class="sec">أفضل العروض</div><div class="deals">'+out.map(d=>`<div class="deal" onclick="openStore('${esc(d.s)}')">${d.p.img?`<img src="${d.p.img}" loading="lazy">`:""}<div class="db"><b>${esc(d.p.n)}</b><small>${esc(d.s)}</small><div class="dp">${money(d.p.p)} <span class="old">${money(d.p.old)}</span></div></div></div>`).join("")+"</div>"}
 async function vHome(){S.selCat="";S.q="";
-  main.innerHTML=`<div class="hdr"><div class="row"><div><b>توصيله</b><small>أهلاً ${esc(S.name||"ضيف")} · التوصيل خلال ٣٠ د.</small></div></div>
+  main.innerHTML=`<div class="hdr"><div class="row"><div><b>توصيله</b><small>أهلاً ${esc(S.name||"ضيف")} · التوصيل خلال ٣٠ د.</small></div>${S.token?"":'<button class="gbtn" onclick="S.after=\'\';S.tab=\'login\';render()">دخول / تسجيل</button>'}</div>
   <div class="search">${IC.pin}<input placeholder="ابحث عن مطعم أو بقالة" oninput="filterStores(this.value)"></div></div>
   <div id="hp"><div class="note">جاري التحميل…</div></div>`;
   let promos=[],stores=[];
@@ -333,7 +334,8 @@ async function vTrack(){const id=S.trackId;
   if(trackTimer)clearInterval(trackTimer);
   trackTimer=setInterval(()=>{if(S.tab!=="track"){clearInterval(trackTimer);return}tick()},15000)}
 /* ---------- account ---------- */
-async function vAcc(){main.innerHTML=`<div class="hdr"><div class="row"><b style="font-size:1.1rem">حسابي</b></div></div>
+async function vAcc(){if(!S.token){main.innerHTML=`<div class="hdr"><div class="row"><b style="font-size:1.1rem">حسابي</b></div></div><div style="padding:28px 16px;text-align:center"><div class="note">أنت تتصفح كضيف. سجّل دخولك لمتابعة طلباتك وإدارة عناوينك.</div><button class="btn" onclick="S.after='';S.tab='login';render()">دخول / تسجيل</button></div>`;return}
+  main.innerHTML=`<div class="hdr"><div class="row"><b style="font-size:1.1rem">حسابي</b></div></div>
   <div style="padding:18px 16px">
   <div class="ocard" style="margin:0 0 10px"><b>${esc(S.name||"ضيف")}</b></div>
   <div class="sec" style="padding:8px 0">عناويني</div><div id="al"><div class="note" style="padding:10px">جاري التحميل…</div></div>
@@ -373,7 +375,7 @@ async function botSend(){const q=$("#bq").value.trim();if(!q)return;$("#bq").val
     else botSay("مش قادر أرد دلوقتي، جرّب تاني.",false);
   }catch(e){typing.remove();botSay("الشبكة تعبت، جرّب تاني.",false)}}
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
-go(localStorage.taw_t?"home":"login");
+go("home");
 </script>
 </body>
 </html>
