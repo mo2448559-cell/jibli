@@ -6,6 +6,8 @@
 <meta name="theme-color" content="#9F1239">
 <title>توصيله</title>
 <link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="leaflet.css">
+<script src="leaflet.js"></script>
 <style>
 @font-face{font-family:Tj;src:url(fonts/tajawal-r.ttf);font-weight:400}
 @font-face{font-family:Tj;src:url(fonts/tajawal-b.ttf);font-weight:700}
@@ -70,6 +72,7 @@ body{font-family:Tj,sans-serif;background:var(--bg);color:var(--t);height:100dvh
 .dlg{position:fixed;inset:0;background:rgba(20,8,12,.45);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px}
 .dlg .box{background:#fff;border-radius:20px;padding:18px;width:100%;max-width:420px;max-height:82dvh;overflow-y:auto}
 .dlg h3{font-size:1.05rem;margin-bottom:10px}
+#map{height:240px;border-radius:16px;margin:0 16px 10px;z-index:1}
 .msg{display:flex;margin:6px 0}
 .msg .b{max-width:82%;border-radius:14px;padding:9px 12px;font-size:.88rem;line-height:1.5;white-space:pre-wrap}
 .msg.me{justify-content:flex-start}
@@ -136,6 +139,7 @@ async function render(){dockRender();
   if(S.tab==="store")return vStore();
   if(S.tab==="cart")return vCart();
   if(S.tab==="hist")return vHist();
+  if(S.tab==="track")return vTrack();
   if(S.tab==="acc")return vAcc();
 }
 /* ---------- login ---------- */
@@ -235,19 +239,43 @@ async function place(){const ce=$("#ce");ce.textContent="";
     S.cart={store:"",lines:{}};save();toast("تم استلام طلبك ✅ رقم #"+id);S.tab="hist";render();
   }catch(e){ce.textContent=(""+e.message).indexOf("out of range")>=0?"العنوان خارج نطاق التوصيل لهذا المتجر":e.message;$("#pb").disabled=false}}
 /* ---------- orders ---------- */
-const ST={pending:"قيد المراجعة",accepted:"المتجر يجهّز طلبك",preparing:"المتجر يجهّز طلبك",ready:"جاهز، بانتظار المندوب",picked:"المندوب في الطريق إليك",delivering:"المندوب في الطريق إليك",delivered:"تم التوصيل",cancelled:"ملغي",canceled:"ملغي",rejected:"مرفوض"};
+const ST={pending:"قيد المراجعة",received:"تم الاستلام ✅",accepted:"المتجر يجهّز طلبك",preparing:"المتجر يجهّز طلبك",ready:"جاهز، بانتظار المندوب",picked:"المندوب في الطريق إليك",delivering:"المندوب في الطريق إليك",delivered:"تم التوصيل",cancelled:"ملغي",canceled:"ملغي",rejected:"مرفوض"};
 async function vHist(){main.innerHTML='<div class="hdr"><div class="row"><b style="font-size:1.1rem">طلباتي</b></div></div><div id="oh"><div class="note">جاري التحميل…</div></div>';
   let rows=[];try{rows=await rpc("my_orders3",{p_token:S.token})||[]}catch(e){$("#oh").innerHTML='<div class="note">'+esc(e.message)+"</div>";return}
   if(!rows.length){$("#oh").innerHTML='<div class="note">لا توجد طلبات بعد</div>';return}
   $("#oh").innerHTML='<div style="padding-top:14px"></div>'+rows.map(r=>{const items=(r.items||[]).map(i=>esc(i.n)+" ×"+i.q).join("، ");
-    return `<div class="ocard"><b>#${r.id} · ${esc(r.store_name)}</b>
+    return `<div class="ocard" onclick="openTrack(${r.id},'${esc(r.store_name)}')" style="cursor:pointer"><b>#${r.id} · ${esc(r.store_name)}</b>
     <div style="color:var(--m);font-size:.8rem;padding-top:3px">${items}</div>
     <div style="padding-top:6px"><span class="st">${ST[r.status]||esc(r.status)}</span> · ${money(r.total)}</div></div>`}).join("")}
+/* ---------- track ---------- */
+let trackTimer=null, mapObj=null;
+function openTrack(id,store){S.trackId=id;S.trackStore=store;S.tab="track";render()}
+async function vTrack(){const id=S.trackId;
+  main.innerHTML=`<div class="hdr"><div class="row"><button class="back" onclick="go('hist')">→</button><b style="font-size:1.1rem;flex:1">طلب #${id} · ${esc(S.trackStore||"")}</b></div></div><div id="ti"><div class="note">جاري التحديث…</div></div><div id="map"></div>`;
+  const tick=async()=>{if(S.tab!=="track")return;
+    let t=null;try{const r=await rpc("track_order2",{p_token:S.token,p_order:id});t=Array.isArray(r)?r[0]:r}catch(e){}
+    const ti=$("#ti");if(!ti||S.tab!=="track")return;
+    if(!t){ti.innerHTML='<div class="note">لم يتم العثور على الطلب</div>';return}
+    const drv=t.driver_name?"المندوب: "+esc(t.driver_name):"بانتظار مندوب";
+    let stale="";if(t.driver_lat!=null&&t.driver_age_s!=null&&t.driver_age_s>60)stale='<div style="color:var(--orange);font-size:.75rem;padding-top:4px">⚠️ آخر موقع معروف للمندوب (انقطع التحديث)</div>';
+    ti.innerHTML=`<div class="ocard" style="margin-top:12px"><span class="st">${ST[t.status]||esc(t.status)}</span><div style="color:var(--m);font-size:.85rem;padding-top:6px">${drv}</div>${stale}</div>`;
+    if(t.driver_lat!=null){const mv=$("#map");if(mv){mv.style.display="block";
+      if(!mapObj){mapObj=L.map("map").setView([t.driver_lat,t.driver_lng],14);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(mapObj);mapObj._m=null}
+      if(mapObj._m)mapObj._m.setLatLng([t.driver_lat,t.driver_lng]);else mapObj._m=L.marker([t.driver_lat,t.driver_lng]).addTo(mapObj);
+      mapObj.setView([t.driver_lat,t.driver_lng]);}}
+    else{const mv=$("#map");if(mv)mv.style.display="none"}
+  };
+  await tick();
+  if(trackTimer)clearInterval(trackTimer);
+  trackTimer=setInterval(()=>{if(S.tab!=="track"){clearInterval(trackTimer);return}tick()},15000)}
 /* ---------- account ---------- */
 async function vAcc(){main.innerHTML=`<div class="hdr"><div class="row"><b style="font-size:1.1rem">حسابي</b></div></div>
   <div style="padding:18px 16px">
   <div class="ocard" style="margin:0 0 10px"><b>${esc(S.name||"ضيف")}</b></div>
-  <button class="btn alt" onclick="localStorage.removeItem('taw_t');localStorage.removeItem('taw_n');localStorage.removeItem('taw_c');location.reload()">تسجيل الخروج</button></div>`}
+  <div class="sec" style="padding:8px 0">عناويني</div><div id="al"><div class="note" style="padding:10px">جاري التحميل…</div></div>
+  <button class="btn alt" onclick="localStorage.removeItem('taw_t');localStorage.removeItem('taw_n');localStorage.removeItem('taw_c');location.reload()">تسجيل الخروج</button></div>`;
+  let list=[];try{list=await rpc("list_addresses",{p_token:S.token})||[]}catch(e){}
+  const al=$("#al");if(al)al.innerHTML=list.length?list.map(a=>`<div class="addr"><span style="color:var(--brand)">${IC.pin}</span><div><b style="font-size:.88rem">${esc(a.label)}</b><br><small style="color:var(--m)">${esc(a.address)}</small></div></div>`).join(""):'<div class="note" style="padding:10px">لا توجد عناوين محفوظة</div>'}
 /* ---------- bot ---------- */
 let botOpen=false;
 function openBot(){if(botOpen)return;botOpen=true;
