@@ -255,7 +255,7 @@ async function loadOffers(stores){const out=[];
   const box=$("#offs");if(!box||S.tab!=="home"||!out.length)return;
   box.innerHTML='<div class="sec">أفضل العروض</div><div class="deals">'+out.map(d=>`<div class="deal" onclick="openStore('${esc(d.s)}')">${d.p.img?`<img src="${d.p.img}" loading="lazy">`:""}<div class="db"><b>${esc(d.p.n)}</b><small>${esc(d.s)}</small><div class="dp">${money(d.p.p)} <span class="old">${money(d.p.old)}</span></div></div></div>`).join("")+"</div>"}
 async function vHome(){S.selCat="";S.q="";
-  main.innerHTML=`<div class="hdr"><div class="row"><div><b>توصيله</b><small>أهلاً ${esc(S.name||"ضيف")} · التوصيل خلال ٣٠ د.</small></div>${S.token?"":'<button class="gbtn" onclick="S.after=\'\';S.tab=\'login\';render()">دخول / تسجيل</button>'}</div>
+  main.innerHTML=`<div class="hdr"><div class="row"><div><b>توصيله</b><small>أهلاً ${esc(S.name||"ضيف")} · التوصيل خلال ٣٠ د.</small></div></div>
   <div class="search">${IC.pin}<input placeholder="ابحث عن مطعم أو بقالة" oninput="filterStores(this.value)"></div></div>
   <div id="hp"><div class="note">جاري التحميل…</div></div>`;
   let promos=[],stores=[];
