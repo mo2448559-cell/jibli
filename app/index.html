@@ -97,9 +97,10 @@ const API="https://tjdupuiwohxjkiqlisuv.supabase.co/rest/v1/rpc/";
 const AIF="https://tjdupuiwohxjkiqlisuv.supabase.co/functions/v1/support_ai";
 const KEY="sb_publishable_IVtFmB_g5BZN5dR2oLPPJw_3q0-Hjs8";
 const $=s=>document.querySelector(s), main=$("#main"), dock=$("#dock");
-const S={token:localStorage.jt||"", name:localStorage.jn||"", stores:[], curStore:"", prods:[], tab:"home",
-  cart:JSON.parse(localStorage.jc||'{"store":"","lines":{}}'), fee:null, addr:null, hist:[]};
-function save(){localStorage.jt=S.token;localStorage.jn=S.name;localStorage.jc=JSON.stringify(S.cart)}
+const S={token:localStorage.taw_t||"", name:localStorage.taw_n||"", stores:[], curStore:"", prods:[], tab:"home",
+  cart:JSON.parse(localStorage.taw_c||'{"store":"","lines":{}}'), fee:null, addr:null, hist:[]};
+if(!S.cart||!S.cart.lines)S.cart={store:"",lines:{}};
+function save(){localStorage.taw_t=S.token;localStorage.taw_n=S.name;localStorage.taw_c=JSON.stringify(S.cart)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function money(d){d=+d||0;return (d%1?d.toFixed(2):(""+d))+" ر.س"}
 function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;$("#app").appendChild(e);setTimeout(()=>e.remove(),2400)}
@@ -246,7 +247,7 @@ async function vHist(){main.innerHTML='<div class="hdr"><div class="row"><b styl
 async function vAcc(){main.innerHTML=`<div class="hdr"><div class="row"><b style="font-size:1.1rem">حسابي</b></div></div>
   <div style="padding:18px 16px">
   <div class="ocard" style="margin:0 0 10px"><b>${esc(S.name||"ضيف")}</b></div>
-  <button class="btn alt" onclick="localStorage.clear();location.reload()">تسجيل الخروج</button></div>`}
+  <button class="btn alt" onclick="localStorage.removeItem('taw_t');localStorage.removeItem('taw_n');localStorage.removeItem('taw_c');location.reload()">تسجيل الخروج</button></div>`}
 /* ---------- bot ---------- */
 let botOpen=false;
 function openBot(){if(botOpen)return;botOpen=true;
@@ -278,7 +279,7 @@ async function botSend(){const q=$("#bq").value.trim();if(!q)return;$("#bq").val
     else botSay("مش قادر أرد دلوقتي، جرّب تاني.",false);
   }catch(e){typing.remove();botSay("الشبكة تعبت، جرّب تاني.",false)}}
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
-go(localStorage.jt?"home":"login");
+go(localStorage.taw_t?"home":"login");
 </script>
 </body>
 </html>
