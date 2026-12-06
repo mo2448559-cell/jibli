@@ -33,9 +33,34 @@ body{font-family:Tj,sans-serif;background:var(--bg);color:var(--t);height:100dvh
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px 16px}
 .promo{display:flex;gap:12px;overflow-x:auto;padding:8px 16px;scrollbar-width:none}
 .promo::-webkit-scrollbar{display:none}
-.promo .p{flex:0 0 78%;background:linear-gradient(135deg,var(--brand),var(--brand-d));color:#fff;border-radius:18px;padding:18px 16px;min-height:96px;box-shadow:var(--sh)}
-.promo .p b{font-size:1.05rem;display:block;margin-bottom:4px}
-.promo .p span{font-size:.8rem;opacity:.85}
+.promo .p{position:relative;flex:0 0 170px;height:200px;border-radius:18px;overflow:hidden;box-shadow:var(--sh);background:var(--tint);cursor:pointer}
+.promo .p img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.promo .p .ov{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.62),rgba(0,0,0,0) 55%)}
+.promo .p b{position:absolute;bottom:44px;inset-inline-start:12px;inset-inline-end:12px;color:#fff;font-size:.95rem;display:block;text-shadow:0 1px 4px rgba(0,0,0,.45)}
+.promo .p .cta{position:absolute;bottom:12px;inset-inline-start:12px;background:#fff;color:var(--brand-d);font-size:.72rem;font-weight:700;border-radius:14px;padding:5px 12px}
+.cats{display:flex;gap:12px;overflow-x:auto;padding:8px 16px;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cat{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;flex:none}
+.cat .c{width:74px;height:74px;border-radius:50%;overflow:hidden;border:2px solid var(--line);background:#fff}
+.cat.on .c{border-color:var(--brand)}
+.cat .c img{width:100%;height:100%;object-fit:cover}
+.cat span{font-size:.75rem;max-width:86px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cat.on span{color:var(--brand);font-weight:700}
+.scard{background:#fff;border-radius:18px;overflow:hidden;box-shadow:var(--sh);margin:0 16px 12px;cursor:pointer}
+.scard .bn{position:relative;height:150px;background:var(--tint)}
+.scard .bn img{width:100%;height:100%;object-fit:cover;display:block}
+.scard .pill{position:absolute;top:10px;inset-inline-start:10px;background:var(--brand);color:#fff;font-size:.72rem;font-weight:700;border-radius:12px;padding:4px 10px}
+.scard .pill.closed{background:#6B6B6B}
+.scard .rate{position:absolute;bottom:10px;inset-inline-end:10px;background:#FFF3D6;color:#8A6D00;font-size:.75rem;font-weight:700;border-radius:10px;padding:3px 8px}
+.scard .nm{padding:10px 14px 2px;font-weight:700;font-size:1.02rem}
+.scard .inf{padding:2px 14px 12px;color:var(--m);font-size:.8rem}
+.deals{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px 16px}
+.deal{background:#fff;border-radius:16px;overflow:hidden;box-shadow:var(--sh);cursor:pointer}
+.deal img{width:100%;height:110px;object-fit:cover;background:var(--tint);display:block}
+.deal .db{padding:8px 10px 10px}
+.deal b{font-size:.85rem;display:block}
+.deal small{color:var(--m);font-size:.7rem;display:block}
+.deal .dp{color:var(--brand);font-weight:700;font-size:.85rem;margin-top:2px}
 .card{background:var(--sf);border-radius:16px;padding:14px;box-shadow:var(--sh);cursor:pointer}
 .card b{display:block;font-size:.95rem;margin-bottom:3px}
 .card small{color:var(--m);font-size:.75rem}
@@ -159,25 +184,46 @@ async function doLogin(){const p=$("#lp").value.trim(),w=$("#lw").value;
     S.token=row.token;S.name=(row.profile&&row.profile.name)||"";save();S.tab="home";render();
   }catch(e){$("#le").textContent=e.message}}
 /* ---------- home ---------- */
-async function vHome(){main.innerHTML=`<div class="hdr"><div class="row"><div><b>توصيله</b><small>أهلاً ${esc(S.name||"ضيف")} · التوصيل خلال ٣٠ د.</small></div></div>
-  <div class="search">${IC.pin}<input placeholder="ابحث عن مطعم أو بقالة" oninput="q=this.value"></div></div>
+function catImageFor(c){c=c||"";if(/مطعم|مطاعم|برجر|شاورما|أكل|اكل|وجبات/.test(c))return "cat_restaurant.jpg";if(/حلو|مخبز|كيك/.test(c))return "cat_dessert.jpg";if(/مقه|قهو|كافيه/.test(c))return "cat_coffee.jpg";if(/صيدل|دواء|أدوية|ادوية/.test(c))return "cat_pharmacy.jpg";if(/جمال|عناية|تجميل/.test(c))return "cat_beauty.jpg";return "cat_grocery.jpg"}
+function promoSrc(p,k){const im=p&&p.image?(""+p.image):"";if(im.indexOf("asset:")===0)return "assets/"+im.slice(6);if(im.indexOf("data:")===0||im.indexOf("http")===0)return im;return "assets/promo"+((k%3)+1)+".jpg"}
+function storeImg(s){return (S.storeImgs&&S.storeImgs[s.store_name])||((s.image&&s.image!=="null")?s.image:"")}
+function storeCards(list){if(!list.length)return '<div class="note">لا توجد متاجر الآن</div>';
+  return list.map(s=>{const img=storeImg(s);
+  return `<div class="scard" onclick="openStore('${esc(s.store_name)}')">
+  <div class="bn">${img?`<img src="${img}" loading="lazy" ${s.open?'':'style="opacity:.5"'}>`:""}<span class="pill ${s.open?'':'closed'}">${s.open?"مفتوح":"مغلق"}</span>${s.rating?`<span class="rate">★ ${(+s.rating).toFixed(1)}</span>`:""}</div>
+  <div class="nm">${esc(s.store_name)}${s.verified?" ✓":""}</div>
+  <div class="inf">${esc(s.category||"")}${s.min_order>0?" · حد أدنى "+money(s.min_order):""}</div></div>`}).join("")}
+function renderStoreGrid(){const list=S.stores.filter(s=>(!S.selCat||s.category===S.selCat)&&(!S.q||s.store_name.indexOf(S.q)>=0));
+  const sg=$("#sg");if(sg){sg.innerHTML=storeCards(list);const t=$("#stt");if(t)t.textContent="المتاجر ("+list.length+")"}
+  const sb=$("#sb");if(sb)sb.innerHTML='<div style="padding-top:14px">'+storeCards(list)+"</div>"}
+function filterStores(v){S.q=v.trim();renderStoreGrid()}
+function selCat(el,c){S.selCat=c;document.querySelectorAll(".cat").forEach(x=>x.classList.remove("on"));el.classList.add("on");renderStoreGrid()}
+function promoGo(k){const p=(S.promos||[])[k];if(p&&p.store)openStore(p.store)}
+function ensureStoreImgs(){if(S.imgsLoaded)return;S.imgsLoaded=true;rpc("list_store_images").then(im=>{(im||[]).forEach(x=>{if(x.image){S.storeImgs=S.storeImgs||{};S.storeImgs[x.store_name]=x.image}});renderStoreGrid()}).catch(()=>{})}
+async function loadOffers(stores){const out=[];
+  for(const s of stores.filter(x=>x.open).slice(0,4)){if(out.length>=4)break;
+    try{const ps=await rpc("list_products3",{p_store:s.store_name})||[];
+      for(const p of ps){if(p.old&&+p.old>+p.p&&p.stock>0){out.push({s:s.store_name,p:p});if(out.length>=4)break}}}catch(e){}}
+  const box=$("#offs");if(!box||S.tab!=="home"||!out.length)return;
+  box.innerHTML='<div class="sec">أفضل العروض</div><div class="deals">'+out.map(d=>`<div class="deal" onclick="openStore('${esc(d.s)}')">${d.p.img?`<img src="${d.p.img}" loading="lazy">`:""}<div class="db"><b>${esc(d.p.n)}</b><small>${esc(d.s)}</small><div class="dp">${money(d.p.p)} <span class="old">${money(d.p.old)}</span></div></div></div>`).join("")+"</div>"}
+async function vHome(){S.selCat="";S.q="";
+  main.innerHTML=`<div class="hdr"><div class="row"><div><b>توصيله</b><small>أهلاً ${esc(S.name||"ضيف")} · التوصيل خلال ٣٠ د.</small></div></div>
+  <div class="search">${IC.pin}<input placeholder="ابحث عن مطعم أو بقالة" oninput="filterStores(this.value)"></div></div>
   <div id="hp"><div class="note">جاري التحميل…</div></div>`;
   let promos=[],stores=[];
   try{promos=await rpc("list_home_content",{p_kind:"promo"})||[]}catch(e){}
   try{stores=await rpc("list_stores3")||[]}catch(e){}
-  S.stores=stores;
-  let h="";
-  if(promos&&promos.length)h+='<div class="sec">عروض اليوم</div><div class="promo">'+promos.map(p=>`<div class="p"><b>${esc(p.title)}</b><span>${esc(p.sub||"")}</span></div>`).join("")+"</div>";
-  h+='<div class="sec">المتاجر</div><div class="grid" id="sg">'+storeCards(stores)+"</div>";
-  $("#hp").innerHTML=h}
-function storeCards(list){if(!list.length)return '<div class="note" style="grid-column:1/-1">لا توجد متاجر الآن</div>';
-  return list.map(s=>`<div class="card" onclick="openStore('${esc(s.store_name)}')">
-    <b>${esc(s.store_name)}</b><small>${esc(s.category||"")} · حد أدنى ${money(s.min_order||0)}</small>
-    <span class="tag">${s.open?"مفتوح الآن":"مغلق"}${s.verified?" · موثّق ✓":""}${s.rating?" · ★"+s.rating:""}</span></div>`).join("")}
+  S.stores=stores;S.promos=promos;
+  let h='<div class="promo">'+promos.map((p,k)=>`<div class="p" onclick="promoGo(${k})"><img src="${promoSrc(p,k)}" loading="lazy"><div class="ov"></div><b>${esc(p.title)}</b><span class="cta">اطلب الآن</span></div>`).join("")+"</div>";
+  const cats=[...new Set(stores.map(s=>s.category).filter(c=>c&&c!=="null"))];
+  if(cats.length>1)h+='<div class="sec">التصنيفات</div><div class="cats"><div class="cat on" onclick="selCat(this,\'\')"><div class="c" style="display:flex;align-items:center;justify-content:center;color:var(--brand);font-weight:700;font-size:.78rem">الكل</div><span>الكل</span></div>'+cats.map(c=>`<div class="cat" onclick="selCat(this,'${esc(c)}')"><div class="c"><img src="assets/${catImageFor(c)}" loading="lazy"></div><span>${esc(c)}</span></div>`).join("")+"</div>";
+  h+='<div id="offs"></div><div class="sec" id="stt">المتاجر</div><div id="sg">'+storeCards(stores)+"</div>";
+  $("#hp").innerHTML=h;
+  ensureStoreImgs();loadOffers(stores)}
 /* ---------- stores tab ---------- */
 async function vStores(){main.innerHTML='<div class="hdr"><div class="row"><b style="font-size:1.1rem">المتاجر</b></div></div><div id="sb"><div class="note">جاري التحميل…</div></div>';
   let stores=[];try{stores=await rpc("list_stores3")||[]}catch(e){}
-  S.stores=stores;$("#sb").innerHTML='<div class="grid" style="padding-top:14px">'+storeCards(stores)+"</div>"}
+  S.stores=stores;$("#sb").innerHTML='<div style="padding-top:14px">'+storeCards(stores)+"</div>";ensureStoreImgs()}
 /* ---------- store ---------- */
 async function openStore(name){S.tab="store";S.curStore=name;render()}
 async function vStore(){main.innerHTML=`<div class="hdr"><div class="row"><button class="back" onclick="go('home')">→</button><b style="font-size:1.1rem;flex:1">${esc(S.curStore)}</b></div></div><div id="pl"><div class="note">جاري التحميل…</div></div>`;
