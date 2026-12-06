@@ -31,13 +31,13 @@ body{font-family:Tj,sans-serif;background:var(--bg);color:var(--t);height:100dvh
 .addr svg{width:22px;height:22px;flex:none}
 .sec{padding:18px 16px 8px;font-weight:700;font-size:1.05rem}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px 16px}
-.promo{display:flex;gap:12px;overflow-x:auto;padding:8px 16px;scrollbar-width:none}
+.promo{display:flex;gap:12px;overflow-x:auto;padding:8px 16px 4px;scrollbar-width:none;scroll-snap-type:x mandatory;scroll-padding:0 16px}
 .promo::-webkit-scrollbar{display:none}
-.promo .p{position:relative;flex:0 0 170px;height:200px;border-radius:18px;overflow:hidden;box-shadow:var(--sh);background:var(--tint);cursor:pointer}
+.promo .p{position:relative;flex:0 0 100%;scroll-snap-align:start;height:190px;border-radius:18px;overflow:hidden;box-shadow:var(--sh);background:var(--tint);cursor:pointer}
 .promo .p img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .promo .p .ov{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.62),rgba(0,0,0,0) 55%)}
-.promo .p b{position:absolute;bottom:44px;inset-inline-start:12px;inset-inline-end:12px;color:#fff;font-size:.95rem;display:block;text-shadow:0 1px 4px rgba(0,0,0,.45)}
-.promo .p .cta{position:absolute;bottom:12px;inset-inline-start:12px;background:#fff;color:var(--brand-d);font-size:.72rem;font-weight:700;border-radius:14px;padding:5px 12px}
+.promo .p b{position:absolute;bottom:48px;inset-inline-start:16px;inset-inline-end:16px;color:#fff;font-size:1.15rem;display:block;text-shadow:0 1px 4px rgba(0,0,0,.45)}
+.promo .p .cta{position:absolute;bottom:14px;inset-inline-start:16px;background:#fff;color:var(--brand-d);font-size:.72rem;font-weight:700;border-radius:14px;padding:5px 12px}
 .cats{display:flex;gap:12px;overflow-x:auto;padding:8px 16px;scrollbar-width:none}
 .cats::-webkit-scrollbar{display:none}
 .cat{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;flex:none}
@@ -98,6 +98,9 @@ body{font-family:Tj,sans-serif;background:var(--bg);color:var(--t);height:100dvh
 .dlg .box{background:#fff;border-radius:20px;padding:18px;width:100%;max-width:420px;max-height:82dvh;overflow-y:auto}
 .dlg h3{font-size:1.05rem;margin-bottom:10px}
 .lnk{color:var(--brand);text-align:center;font-size:.95rem;padding:16px 0 4px;cursor:pointer}
+.pdots{display:flex;justify-content:center;gap:6px;padding:6px 0 2px}
+.pdots i{width:7px;height:7px;border-radius:4px;background:color-mix(in srgb,var(--brand) 25%,#fff);transition:all .3s}
+.pdots i.on{width:20px;background:var(--brand)}
 .gbtn{margin-inline-start:auto;background:var(--acc);color:#3a2a08;border:0;border-radius:18px;padding:8px 14px;font-weight:800;font-size:.8rem;cursor:pointer;white-space:nowrap}
 .dlg.sheet{align-items:flex-end;justify-content:center;padding:0}
 .bsheet{background:#fff;border-radius:26px 26px 0 0;width:100%;max-width:560px;max-height:88dvh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -10px 34px rgba(0,0,0,.28);animation:bup .22s ease-out}
@@ -259,12 +262,24 @@ async function vHome(){S.selCat="";S.q="";
   try{promos=await rpc("list_home_content",{p_kind:"promo"})||[]}catch(e){}
   try{stores=await rpc("list_stores3")||[]}catch(e){}
   S.stores=stores;S.promos=promos;
-  let h='<div class="promo">'+promos.map((p,k)=>`<div class="p" onclick="promoGo(${k})"><img src="${promoSrc(p,k)}" loading="lazy"><div class="ov"></div><b>${esc(p.title)}</b><span class="cta">اطلب الآن</span></div>`).join("")+"</div>";
+  let h='<div class="promo">'+promos.map((p,k)=>`<div class="p" onclick="promoGo(${k})"><img src="${promoSrc(p,k)}" loading="lazy"><div class="ov"></div><b>${esc(p.title)}</b><span class="cta">اطلب الآن</span></div>`).join("")+"</div>"+(promos.length>1?'<div class="pdots" id="pdots">'+promos.map((p,k)=>'<i class="'+(k?'':'on')+'"></i>').join("")+"</div>":"");
   const cats=[...new Set(stores.map(s=>s.category).filter(c=>c&&c!=="null"))];
   if(cats.length>1)h+='<div class="sec">التصنيفات</div><div class="cats"><div class="cat on" onclick="selCat(this,\'\')"><div class="c" style="display:flex;align-items:center;justify-content:center;color:var(--brand);font-weight:700;font-size:.78rem">الكل</div><span>الكل</span></div>'+cats.map(c=>`<div class="cat" onclick="selCat(this,'${esc(c)}')"><div class="c"><img src="assets/${catImageFor(c)}" loading="lazy"></div><span>${esc(c)}</span></div>`).join("")+"</div>";
   h+='<div id="offs"></div><div class="sec" id="stt">المتاجر</div><div id="sg">'+storeCards(stores)+"</div>";
   $("#hp").innerHTML=h;
-  ensureStoreImgs();loadOffers(stores)}
+  startCarousel();ensureStoreImgs();loadOffers(stores)}
+let CAR=null;
+function startCarousel(){if(CAR){clearInterval(CAR);CAR=null}
+  const el=document.querySelector(".promo"),dots=document.querySelectorAll("#pdots i");
+  if(!el||el.children.length<2)return;
+  let idx=0,hold=0;const n=el.children.length;
+  const cur=()=>{const w=el.children[0].getBoundingClientRect().width+12;return Math.max(0,Math.min(n-1,Math.round(Math.abs(el.scrollLeft)/w)))};
+  const mark=()=>{idx=cur();dots.forEach((d,i)=>d.classList.toggle("on",i===idx))};
+  el.addEventListener("scroll",mark,{passive:true});
+  ["touchstart","mousedown","pointerdown"].forEach(ev=>el.addEventListener(ev,()=>{hold=Date.now()+7000},{passive:true}));
+  CAR=setInterval(()=>{if(!document.body.contains(el)){clearInterval(CAR);CAR=null;return}
+    if(Date.now()<hold||document.hidden||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    idx=(cur()+1)%n;el.children[idx].scrollIntoView({behavior:"smooth",inline:"start",block:"nearest"})},4000)}
 /* ---------- stores tab ---------- */
 async function vStores(){main.innerHTML='<div class="hdr"><div class="row"><b style="font-size:1.1rem">المتاجر</b></div></div><div id="sb"><div class="note">جاري التحميل…</div></div>';
   let stores=[];try{stores=await rpc("list_stores3")||[]}catch(e){}
