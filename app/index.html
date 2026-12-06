@@ -184,7 +184,7 @@ async function doLogin(){const p=$("#lp").value.trim(),w=$("#lw").value;
     S.token=row.token;S.name=(row.profile&&row.profile.name)||"";save();S.tab="home";render();
   }catch(e){$("#le").textContent=e.message}}
 /* ---------- home ---------- */
-function catImageFor(c){c=c||"";if(/مطعم|مطاعم|برجر|شاورما|أكل|اكل|وجبات/.test(c))return "cat_restaurant.jpg";if(/حلو|مخبز|كيك/.test(c))return "cat_dessert.jpg";if(/مقه|قهو|كافيه/.test(c))return "cat_coffee.jpg";if(/صيدل|دواء|أدوية|ادوية/.test(c))return "cat_pharmacy.jpg";if(/جمال|عناية|تجميل/.test(c))return "cat_beauty.jpg";return "cat_grocery.jpg"}
+function catImageFor(c){c=c||"";if(/مطعم|مطاعم|برجر|شاورما|أكل|اكل|وجبات/.test(c))return "cat_restaurant.jpg";if(/حلو|مخبز|كيك/.test(c))return "cat_dessert.jpg";if(/مقه|مقا|قهو|كافيه|كوفي/.test(c))return "cat_coffee.jpg";if(/صيدل|دواء|أدوية|ادوية/.test(c))return "cat_pharmacy.jpg";if(/جمال|عناية|تجميل/.test(c))return "cat_beauty.jpg";return "cat_grocery.jpg"}
 function promoSrc(p,k){const im=p&&p.image?(""+p.image):"";if(im.indexOf("asset:")===0)return "assets/"+im.slice(6);if(im.indexOf("data:")===0||im.indexOf("http")===0)return im;return "assets/promo"+((k%3)+1)+".jpg"}
 function storeImg(s){return (S.storeImgs&&S.storeImgs[s.store_name])||((s.image&&s.image!=="null")?s.image:"")}
 function storeCards(list){if(!list.length)return '<div class="note">لا توجد متاجر الآن</div>';
