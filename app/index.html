@@ -267,7 +267,7 @@ async function loadOffers(stores){const out=[];
   const box=$("#offs");if(!box||S.tab!=="home"||!out.length)return;
   box.innerHTML='<div class="sec">أفضل العروض</div><div class="deals">'+out.map(d=>`<div class="deal" onclick="openStore('${esc(d.s)}')">${d.p.img?`<img src="${d.p.img}" loading="lazy">`:""}<div class="db"><b>${esc(d.p.n)}</b><small>${esc(d.s)}</small><div class="dp">${money(d.p.p)} <span class="old">${money(d.p.old)}</span></div></div></div>`).join("")+"</div>"}
 async function vHome(){S.selCat="";S.q="";
-  main.innerHTML=`<div class="hdr"><div class="row"><div><b>توصيله</b><small>أهلاً ${esc(S.name||"ضيف")} · التوصيل خلال ٣٠ د.</small></div></div>
+  main.innerHTML=`<div class="hdr"><div class="row"><div><b>توصيله</b><small>أهلاً ${esc(S.name||"ضيف")} · التوصيل خلال ٣٠ د.</small><small id="cty" onclick="pickCity()" style="cursor:pointer;margin-top:2px">الموقع الحالي · ${esc(localStorage.taw_city||"الرياض")} ▾</small></div></div>
   <div class="search">${IC.pin}<input placeholder="ابحث عن مطعم أو بقالة" oninput="filterStores(this.value)"></div></div>
   <div id="hp"><div class="note">جاري التحميل…</div></div>`;
   let promos=[],stores=[];
@@ -289,6 +289,14 @@ async function loadAnn(){if(!S.token)return;let r=[];try{r=await rpc("get_announ
   const d=document.createElement("div");d.id="annb";d.style.cssText="margin:10px 16px 0;padding:10px 14px;background:var(--tint);border:1px solid var(--brand);border-radius:12px;font-weight:700;font-size:.85rem;color:var(--brand);display:flex;gap:10px;align-items:center";
   d.innerHTML='<span style="flex:1">📢 '+esc(a.body)+'</span><button aria-label="إغلاق" style="border:0;background:none;color:var(--brand);font-size:1.1rem">✕</button>';
   d.querySelector("button").onclick=function(){localStorage.taw_ann=a.id;d.remove()};hp.insertBefore(d,hp.firstChild)}
+async function pickCity(){let r=[];try{r=await rpc("list_cities2")||[]}catch(e){return}
+  if(!r.length)return;const cur=localStorage.taw_city||"الرياض";
+  const o=document.createElement("div");o.id="ctyo";o.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99;display:flex;align-items:flex-end;justify-content:center";
+  o.innerHTML='<div style="background:#fff;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:16px;max-height:70vh;overflow:auto"><b style="font-size:1.05rem">اختر مدينتك</b><div id="ctyl" style="margin-top:10px"></div></div>';
+  o.onclick=function(e){if(e.target===o)o.remove()};document.body.appendChild(o);
+  const l=o.querySelector("#ctyl");r.forEach(function(c){const b=document.createElement("button");b.textContent=c.name+(c.name===cur?" ✓":"");
+    b.style.cssText="display:block;width:100%;text-align:right;padding:12px;margin:4px 0;border-radius:12px;border:1px solid "+(c.name===cur?"var(--brand)":"#eee")+";background:"+(c.name===cur?"var(--tint)":"#fff")+";font:inherit";
+    b.onclick=function(){localStorage.taw_city=c.name;localStorage.taw_city_id=c.id;localStorage.taw_city_lat=c.lat;localStorage.taw_city_lng=c.lng;const t=$("#cty");if(t)t.textContent="الموقع الحالي · "+c.name+" ▾";o.remove();toast(c.name)};l.appendChild(b)})}
 let CAR=null;
 function startCarousel(){if(CAR){clearInterval(CAR);CAR=null}
   const el=document.querySelector(".promo"),dots=document.querySelectorAll("#pdots i");
