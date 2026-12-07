@@ -275,13 +275,15 @@ async function vHome(){S.selCat="";S.q="";
   try{stores=await rpc("list_stores3")||[]}catch(e){}
   S.stores=stores;S.promos=promos;
   let h='<div class="promo">'+promos.map((p,k)=>`<div class="p" onclick="promoGo(${k})"><img src="${promoSrc(p,k)}" loading="lazy"><div class="ov"></div><b>${esc(p.title)}</b><span class="cta">اطلب الآن</span></div>`).join("")+"</div>"+(promos.length>1?'<div class="pdots" id="pdots">'+promos.map((p,k)=>'<i class="'+(k?'':'on')+'"></i>').join("")+"</div>":"");
-  if(S.token)h+='<div id="ro"></div>';
   const cats=[...new Set(stores.map(s=>s.category).filter(c=>c&&c!=="null"))];
   if(cats.length>1)h+='<div class="sec">التصنيفات</div><div class="cats"><div class="cat on" onclick="selCat(this,\'\')"><div class="c" style="display:flex;align-items:center;justify-content:center;color:var(--brand);font-weight:700;font-size:.78rem">الكل</div><span>الكل</span></div>'+cats.map(c=>`<div class="cat" onclick="selCat(this,'${esc(c)}')"><div class="c"><img src="assets/${catImageFor(c)}" loading="lazy"></div><span>${esc(c)}</span></div>`).join("")+"</div>";
   const qb=[];if(stores.some(s=>s.eta_min!=null))qb.push(["fast","الأسرع"]);if(stores.some(s=>+s.rating>0))qb.push(["rated","الأعلى تقييماً"]);if(stores.some(s=>s.delivery_fee!=null&&+s.delivery_fee===0))qb.push(["free","توصيل مجاني"]);
   S.qf="";h+='<div id="top"></div><div id="offs"></div><div class="sec" id="stt">المتاجر</div>'+(qb.length?'<div class="qf">'+qb.map(x=>`<button data-f="${x[0]}" onclick="setQf(this,'${x[0]}')">${x[1]}</button>`).join("")+"</div>":"")+'<div id="sg">'+storeCards(stores)+"</div>";
   $("#hp").innerHTML=h;
-  startCarousel();ensureStoreImgs();loadOffers(stores);loadReorder();loadTop()}
+  startCarousel();ensureStoreImgs();loadOffers(stores);loadTop()}
+async function loadTop(){let r=[];try{r=await rpc("top_products",{p_limit:8})||[]}catch(e){return}
+  const box=$("#top");if(!box||S.tab!=="home"||!r.length)return;
+  box.innerHTML='<div class="sec">الأكثر طلباً</div><div class="tops">'+r.map(p=>`<div class="topc" onclick="openStore('${esc(p.s)}')">${p.img?`<img src="${esc(p.img)}" loading="lazy">`:""}<b>${esc(p.n)}</b><small>${esc(p.s)}</small><div class="tr"><span>${money(p.p)}</span><button onclick="event.stopPropagation();addTo('${esc(p.s)}',${p.id},'${esc(p.n).replace(/'/g,"")}',${p.p},99)">+</button></div></div>`).join("")+"</div>"}
 async function loadTop(){let r=[];try{r=await rpc("top_products",{p_limit:8})||[]}catch(e){return}
   const box=$("#top");if(!box||S.tab!=="home"||!r.length)return;
   box.innerHTML='<div class="sec">الأكثر طلباً</div><div class="tops">'+r.map(p=>`<div class="topc" onclick="openStore('${esc(p.s)}')">${p.img?`<img src="${esc(p.img)}" loading="lazy">`:""}<b>${esc(p.n)}</b><small>${esc(p.s)}</small><div class="tr"><span>${money(p.p)}</span><button onclick="event.stopPropagation();addTo('${esc(p.s)}',${p.id},'${esc(p.n).replace(/'/g,"")}',${p.p},99)">+</button></div></div>`).join("")+"</div>"}
