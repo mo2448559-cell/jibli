@@ -34,6 +34,8 @@ body{font-family:Tj,sans-serif;background:var(--bg);color:var(--t);height:100dvh
 .search input{flex:1;border:0;outline:0;background:none;font-size:.95rem;color:var(--t);min-height:44px}
 .search svg{width:20px;height:20px;flex:none}
 .addr svg{width:22px;height:22px;flex:none}
+.qf{display:flex;gap:8px;padding:0 16px 8px;overflow-x:auto}.qf button{border:1px solid #e5d5da;background:#fff;color:var(--ink,#333);border-radius:99px;padding:7px 14px;font:inherit;font-size:.82rem;white-space:nowrap;cursor:pointer}.qf button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.tops{display:flex;gap:10px;padding:4px 16px 8px;overflow-x:auto}.topc{flex:0 0 138px;background:#fff;border-radius:16px;box-shadow:var(--sh);overflow:hidden;padding-bottom:8px;cursor:pointer}.topc img{width:100%;height:96px;object-fit:cover;display:block}.topc b{display:block;padding:6px 10px 0;font-size:.85rem}.topc small{display:block;padding:0 10px;color:var(--m);font-size:.72rem}.topc .tr{display:flex;align-items:center;justify-content:space-between;padding:6px 10px 0;font-weight:700;font-size:.85rem}.topc .tr button{width:30px;height:30px;border-radius:50%;border:0;background:var(--brand);color:#fff;font-size:1.1rem;cursor:pointer}
 .sec{padding:18px 16px 8px;font-weight:700;font-size:1.05rem}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px 16px}
 .promo{display:flex;gap:12px;overflow-x:auto;padding:8px 16px 4px;scrollbar-width:none;scroll-snap-type:x mandatory;scroll-padding:0 16px}
@@ -247,8 +249,11 @@ function storeCards(list){if(!list.length)return '<div class="note">لا توج�
   return `<div class="scard" onclick="openStore('${esc(s.store_name)}')">
   <div class="bn">${img?`<img src="${img}" loading="lazy" ${s.open?'':'style="opacity:.5"'}>`:""}<span class="pill ${s.open?'':'closed'}">${s.open?"مفتوح":"مغلق"}</span>${s.rating?`<span class="rate">★ ${(+s.rating).toFixed(1)}</span>`:""}</div>
   <div class="nm">${esc(s.store_name)}${s.verified?" ✓":""}</div>
-  <div class="inf">${esc(s.category||"")}${s.min_order>0?" · حد أدنى "+money(s.min_order):""}</div></div>`}).join("")}
-function renderStoreGrid(){const list=S.stores.filter(s=>(!S.selCat||s.category===S.selCat)&&(!S.q||s.store_name.indexOf(S.q)>=0));
+  <div class="inf">${esc(s.category||"")}${s.min_order>0?" · حد أدنى "+money(s.min_order):""}</div>
+  ${(s.eta_min!=null||s.delivery_fee!=null)?`<div class="inf">${s.eta_min!=null?"⏱ "+s.eta_min+" د":""}${s.eta_min!=null&&s.delivery_fee!=null?" · ":""}${s.delivery_fee!=null?(+s.delivery_fee===0?"توصيل مجاني":"توصيل "+money(s.delivery_fee)):""}</div>`:""}</div>`}).join("")}
+function qfOk(s){const f=S.qf;if(f==="fast")return s.eta_min!=null&&s.eta_min<=25;if(f==="free")return s.delivery_fee!=null&&+s.delivery_fee===0;if(f==="rated")return +s.rating>0;return true}
+function setQf(el,f){S.qf=S.qf===f?"":f;document.querySelectorAll(".qf button").forEach(b=>b.classList.toggle("on",b.dataset.f===S.qf));renderStoreGrid()}
+function renderStoreGrid(){let list=S.stores.filter(s=>(!S.selCat||s.category===S.selCat)&&(!S.q||s.store_name.indexOf(S.q)>=0)&&qfOk(s));if(S.qf==="rated")list=list.slice().sort((a,b)=>b.rating-a.rating);else if(S.qf==="fast")list=list.slice().sort((a,b)=>a.eta_min-b.eta_min);
   const sg=$("#sg");if(sg){sg.innerHTML=storeCards(list);const t=$("#stt");if(t)t.textContent="المتاجر ("+list.length+")"}
   const sb=$("#sb");if(sb)sb.innerHTML='<div style="padding-top:14px">'+storeCards(list)+"</div>"}
 function filterStores(v){S.q=v.trim();renderStoreGrid()}
@@ -273,9 +278,13 @@ async function vHome(){S.selCat="";S.q="";
   if(S.token)h+='<div id="ro"></div>';
   const cats=[...new Set(stores.map(s=>s.category).filter(c=>c&&c!=="null"))];
   if(cats.length>1)h+='<div class="sec">التصنيفات</div><div class="cats"><div class="cat on" onclick="selCat(this,\'\')"><div class="c" style="display:flex;align-items:center;justify-content:center;color:var(--brand);font-weight:700;font-size:.78rem">الكل</div><span>الكل</span></div>'+cats.map(c=>`<div class="cat" onclick="selCat(this,'${esc(c)}')"><div class="c"><img src="assets/${catImageFor(c)}" loading="lazy"></div><span>${esc(c)}</span></div>`).join("")+"</div>";
-  h+='<div id="offs"></div><div class="sec" id="stt">المتاجر</div><div id="sg">'+storeCards(stores)+"</div>";
+  const qb=[];if(stores.some(s=>s.eta_min!=null))qb.push(["fast","الأسرع"]);if(stores.some(s=>+s.rating>0))qb.push(["rated","الأعلى تقييماً"]);if(stores.some(s=>s.delivery_fee!=null&&+s.delivery_fee===0))qb.push(["free","توصيل مجاني"]);
+  S.qf="";h+='<div id="top"></div><div id="offs"></div><div class="sec" id="stt">المتاجر</div>'+(qb.length?'<div class="qf">'+qb.map(x=>`<button data-f="${x[0]}" onclick="setQf(this,'${x[0]}')">${x[1]}</button>`).join("")+"</div>":"")+'<div id="sg">'+storeCards(stores)+"</div>";
   $("#hp").innerHTML=h;
-  startCarousel();ensureStoreImgs();loadOffers(stores);loadReorder()}
+  startCarousel();ensureStoreImgs();loadOffers(stores);loadReorder();loadTop()}
+async function loadTop(){let r=[];try{r=await rpc("top_products",{p_limit:8})||[]}catch(e){return}
+  const box=$("#top");if(!box||S.tab!=="home"||!r.length)return;
+  box.innerHTML='<div class="sec">الأكثر طلباً</div><div class="tops">'+r.map(p=>`<div class="topc" onclick="openStore('${esc(p.s)}')">${p.img?`<img src="${esc(p.img)}" loading="lazy">`:""}<b>${esc(p.n)}</b><small>${esc(p.s)}</small><div class="tr"><span>${money(p.p)}</span><button onclick="event.stopPropagation();addTo('${esc(p.s)}',${p.id},'${esc(p.n).replace(/'/g,"")}',${p.p},99)">+</button></div></div>`).join("")+"</div>"}
 async function loadReorder(){if(!S.token)return;let rows=[];try{rows=await rpc("my_orders3",{p_token:S.token})||[]}catch(e){return}
   const seen={},out=[];for(const r of rows){if(!r.store_name||seen[r.store_name])continue;seen[r.store_name]=1;out.push(r);if(out.length>=6)break}
   const box=$("#ro");if(!box||S.tab!=="home"||!out.length)return;
