@@ -270,11 +270,16 @@ async function vHome(){S.selCat="";S.q="";
   try{stores=await rpc("list_stores3")||[]}catch(e){}
   S.stores=stores;S.promos=promos;
   let h='<div class="promo">'+promos.map((p,k)=>`<div class="p" onclick="promoGo(${k})"><img src="${promoSrc(p,k)}" loading="lazy"><div class="ov"></div><b>${esc(p.title)}</b><span class="cta">اطلب الآن</span></div>`).join("")+"</div>"+(promos.length>1?'<div class="pdots" id="pdots">'+promos.map((p,k)=>'<i class="'+(k?'':'on')+'"></i>').join("")+"</div>":"");
+  if(S.token)h+='<div id="ro"></div>';
   const cats=[...new Set(stores.map(s=>s.category).filter(c=>c&&c!=="null"))];
   if(cats.length>1)h+='<div class="sec">التصنيفات</div><div class="cats"><div class="cat on" onclick="selCat(this,\'\')"><div class="c" style="display:flex;align-items:center;justify-content:center;color:var(--brand);font-weight:700;font-size:.78rem">الكل</div><span>الكل</span></div>'+cats.map(c=>`<div class="cat" onclick="selCat(this,'${esc(c)}')"><div class="c"><img src="assets/${catImageFor(c)}" loading="lazy"></div><span>${esc(c)}</span></div>`).join("")+"</div>";
   h+='<div id="offs"></div><div class="sec" id="stt">المتاجر</div><div id="sg">'+storeCards(stores)+"</div>";
   $("#hp").innerHTML=h;
-  startCarousel();ensureStoreImgs();loadOffers(stores)}
+  startCarousel();ensureStoreImgs();loadOffers(stores);loadReorder()}
+async function loadReorder(){if(!S.token)return;let rows=[];try{rows=await rpc("my_orders3",{p_token:S.token})||[]}catch(e){return}
+  const seen={},out=[];for(const r of rows){if(!r.store_name||seen[r.store_name])continue;seen[r.store_name]=1;out.push(r);if(out.length>=6)break}
+  const box=$("#ro");if(!box||S.tab!=="home"||!out.length)return;
+  box.innerHTML='<div class="sec">اطلب تاني</div><div class="deals">'+out.map(r=>`<div class="deal" onclick="openStore('${esc(r.store_name)}')"><div class="db"><b>${esc(r.store_name)}</b><small>${esc((r.items||[]).slice(0,2).map(i=>i.n).join("، "))}</small><span class="cta" style="display:inline-block;margin-top:6px;background:var(--brand);color:#fff;padding:4px 12px;border-radius:99px;font-size:.75rem">اطلب مرة ثانية</span></div></div>`).join("")+"</div>"}
 let CAR=null;
 function startCarousel(){if(CAR){clearInterval(CAR);CAR=null}
   const el=document.querySelector(".promo"),dots=document.querySelectorAll("#pdots i");
