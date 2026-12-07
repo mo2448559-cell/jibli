@@ -295,7 +295,7 @@ function startCarousel(){if(CAR){clearInterval(CAR);CAR=null}
   ["touchstart","mousedown","pointerdown"].forEach(ev=>el.addEventListener(ev,()=>{hold=Date.now()+7000},{passive:true}));
   CAR=setInterval(()=>{if(!document.body.contains(el)){clearInterval(CAR);CAR=null;return}
     if(Date.now()<hold||document.hidden||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-    idx=(cur()+1)%n;el.children[idx].scrollIntoView({behavior:"smooth",inline:"start",block:"nearest"})},4000)}
+    const r=el.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;idx=(cur()+1)%n;el.scrollBy({left:el.children[idx].getBoundingClientRect().left-r.left,behavior:"smooth"})},4000)}
 /* ---------- stores tab ---------- */
 async function vStores(){main.innerHTML='<div class="hdr"><div class="row"><b style="font-size:1.1rem">المتاجر</b></div></div><div id="sb"><div class="note">جاري التحميل…</div></div>';
   let stores=[];try{stores=await rpc("list_stores3")||[]}catch(e){}
