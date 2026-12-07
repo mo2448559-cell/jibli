@@ -146,8 +146,8 @@ body{font-family:Tj,sans-serif;background:var(--bg);color:var(--t);height:100dvh
 .old{color:var(--m);text-decoration:line-through;font-size:.72rem;font-weight:400;margin-inline-start:4px}
 .logo{width:74px;height:74px;border-radius:24px;background:linear-gradient(135deg,var(--brand-l),var(--brand-d));display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
 .logo svg{width:40px;height:40px}
-/* desktop / laptop layout (>=1000px). phone layout untouched below */
-@media (min-width:1000px){
+/* desktop / laptop layout (>=900px wide, >=520px tall (phone desktop-site mode ~980)). phone layout untouched below */
+@media (min-width:900px) and (min-height:520px){
 body{background:#efe7e9}
 #app{max-width:1240px;box-shadow:0 0 0 1px var(--line);display:flex;flex-direction:column}
 #dock{order:-1;flex:none}
