@@ -280,10 +280,15 @@ async function vHome(){S.selCat="";S.q="";
   const qb=[];if(stores.some(s=>s.eta_min!=null))qb.push(["fast","الأسرع"]);if(stores.some(s=>+s.rating>0))qb.push(["rated","الأعلى تقييماً"]);if(stores.some(s=>s.delivery_fee!=null&&+s.delivery_fee===0))qb.push(["free","توصيل مجاني"]);
   S.qf="";h+='<div id="top"></div><div id="offs"></div><div class="sec" id="stt">المتاجر</div>'+(qb.length?'<div class="qf">'+qb.map(x=>`<button data-f="${x[0]}" onclick="setQf(this,'${x[0]}')">${x[1]}</button>`).join("")+"</div>":"")+'<div id="sg">'+storeCards(stores)+"</div>";
   $("#hp").innerHTML=h;
-  startCarousel();ensureStoreImgs();loadOffers(stores);loadTop()}
+  startCarousel();ensureStoreImgs();loadOffers(stores);loadTop();loadAnn()}
 async function loadTop(){let r=[];try{r=await rpc("top_products",{p_limit:8})||[]}catch(e){return}
   const box=$("#top");if(!box||S.tab!=="home"||!r.length)return;
   box.innerHTML='<div class="sec">الأكثر طلباً</div><div class="tops">'+r.map(p=>`<div class="topc" onclick="openStore('${esc(p.s)}')">${p.img?`<img src="${esc(p.img)}" loading="lazy">`:""}<b>${esc(p.n)}</b><small>${esc(p.s)}</small><div class="tr"><span>${money(p.p)}</span><button onclick="event.stopPropagation();addTo('${esc(p.s)}',${p.id},'${esc(p.n).replace(/'/g,"")}',${p.p},99)">+</button></div></div>`).join("")+"</div>"}
+async function loadAnn(){if(!S.token)return;let r=[];try{r=await rpc("get_announcements",{p_token:S.token})||[]}catch(e){return}
+  const a=r[0];if(!a||!a.body||localStorage.taw_ann==a.id)return;const hp=$("#hp");if(!hp||S.tab!=="home"||$("#annb"))return;
+  const d=document.createElement("div");d.id="annb";d.style.cssText="margin:10px 16px 0;padding:10px 14px;background:var(--tint);border:1px solid var(--brand);border-radius:12px;font-weight:700;font-size:.85rem;color:var(--brand);display:flex;gap:10px;align-items:center";
+  d.innerHTML='<span style="flex:1">📢 '+esc(a.body)+'</span><button aria-label="إغلاق" style="border:0;background:none;color:var(--brand);font-size:1.1rem">✕</button>';
+  d.querySelector("button").onclick=function(){localStorage.taw_ann=a.id;d.remove()};hp.insertBefore(d,hp.firstChild)}
 let CAR=null;
 function startCarousel(){if(CAR){clearInterval(CAR);CAR=null}
   const el=document.querySelector(".promo"),dots=document.querySelectorAll("#pdots i");
