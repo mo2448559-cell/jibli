@@ -146,6 +146,33 @@ body{font-family:Tj,sans-serif;background:var(--bg);color:var(--t);height:100dvh
 .old{color:var(--m);text-decoration:line-through;font-size:.72rem;font-weight:400;margin-inline-start:4px}
 .logo{width:74px;height:74px;border-radius:24px;background:linear-gradient(135deg,var(--brand-l),var(--brand-d));display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
 .logo svg{width:40px;height:40px}
+/* desktop / laptop layout (>=1000px). phone layout untouched below */
+@media (min-width:1000px){
+body{background:#efe7e9}
+#app{max-width:1240px;box-shadow:0 0 0 1px var(--line);display:flex;flex-direction:column}
+#dock{order:-1;flex:none}
+.bar{position:static;justify-content:flex-start;gap:6px;padding:8px 24px;border-top:0;border-bottom:1px solid var(--line);flex:none}
+.bar button{flex:none;flex-direction:row;gap:8px;font-size:.92rem;padding:8px 16px;border-radius:12px}
+.bar button.on{background:var(--tint)}
+.bar button svg{width:22px;height:22px}
+#main{padding-bottom:40px}
+.hdr{border-radius:0 0 28px 28px;padding:20px 40px 22px}
+.search{max-width:640px}
+.promo,.cats,.qf,.tops,.sec,.deals,.grid{padding-inline:40px}
+.promo .p{flex:0 0 48%;height:230px}
+.cats{flex-wrap:wrap;overflow:visible}
+#sg,#sb{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:0 40px}
+#sb>div{display:contents}
+#sg .scard,#sb .scard{margin:0}
+.scard:last-child{margin-bottom:0}
+.scard .bn{height:170px}
+.deals,.grid{grid-template-columns:repeat(4,1fr)}
+.prow,.off{margin-inline:40px}
+.cartbar{left:auto;right:40px;width:380px;bottom:24px}
+.fab{bottom:24px}
+.bsheet{max-width:560px}
+}
+@media (min-width:1500px){#app{max-width:1400px}#sg,#sb{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body>
