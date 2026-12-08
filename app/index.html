@@ -426,7 +426,9 @@ async function vTrack(){const id=S.trackId;
       if(!mapObj){mapObj=L.map("map").setView([t.driver_lat,t.driver_lng],14);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(mapObj);mapObj._m=null}
       const dot=L.divIcon({className:"",html:'<div style="width:18px;height:18px;border-radius:50%;background:#2F7DF6;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.3)"></div>',iconSize:[24,24],iconAnchor:[12,12]});
       if(mapObj._m){mapObj._m.setLatLng([t.driver_lat,t.driver_lng]);mapObj._m.setIcon(dot)}else mapObj._m=L.marker([t.driver_lat,t.driver_lng],{icon:dot}).addTo(mapObj);
-      mapObj.setView([t.driver_lat,t.driver_lng]);}}
+      mapObj.setView([t.driver_lat,t.driver_lng]);
+      let gl=$("#gmo");if(!gl){gl=document.createElement("a");gl.id="gmo";gl.target="_blank";gl.rel="noopener";gl.style.cssText="display:block;margin:10px 16px 0;text-align:center;background:var(--tint);color:var(--brand);border-radius:12px;padding:11px;font-weight:700;font-size:.9rem;text-decoration:none";gl.textContent="📍 افتح موقع المندوب في خرائط جوجل";mv.insertAdjacentElement("afterend",gl)}
+      gl.href="https://www.google.com/maps/search/?api=1&query="+t.driver_lat+","+t.driver_lng;}}
     else{const mv=$("#map");if(mv)mv.style.display="none"}
   };
   await tick();
