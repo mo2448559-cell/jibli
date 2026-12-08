@@ -1147,4 +1147,8 @@ setInterval(fab,1500);
 
 </script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("d-sw.js").catch(function(){});</script>
+<script>
+/* open in Google Maps buttons (free deep links, no API key) */
+(function(){var w=window.dMapInit;if(!w)return;window.dMapInit=function(o){w.apply(this,arguments);try{var el=document.getElementById('dmap');if(!el||!el.parentNode)return;var old=document.getElementById('gnav');if(old)old.remove();var b=[];function ln(t,la,lo){if(la==null||lo==null||la===''||lo==='')return;b.push('<a href="https://www.google.com/maps/dir/?api=1&destination='+la+','+lo+'&travelmode=driving" target="_blank" rel="noopener" style="flex:1;text-align:center;background:#FCE7EC;color:#9F1239;border-radius:12px;padding:11px 6px;font-weight:700;font-size:13px;text-decoration:none">'+t+'</a>')}ln('🧭 الاتجاهات للمتجر',o.slat,o.slng);ln('🧭 الاتجاهات للعميل',o.dlat,o.dlng);if(!b.length)return;var d=document.createElement('div');d.id='gnav';d.style.cssText='display:flex;gap:8px;margin:10px 16px 0';d.innerHTML=b.join('');el.insertAdjacentElement('afterend',d)}catch(e){}}})();
+</script>
 </body></html>
