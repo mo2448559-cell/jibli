@@ -123,7 +123,7 @@ function oCard(o,compact){var k=stMap(o),its=o.items.map(function(i){return esc2
   if(o.drv)act+='<button class="btn btn-outline btn-sm" onclick="event.stopPropagation();mChatTo('+o.sid+',\'driver\')">💬 السائق</button>';
   act+='<button class="btn btn-outline btn-sm" onclick="event.stopPropagation();mChatTo('+o.sid+',\'customer\')">💬 العميل</button><button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();mOpenOrder('+o.sid+')">التفاصيل</button>';
   var t=new Date(o.at),tt=t.getHours()%12||12,ts=tt+':'+('0'+t.getMinutes()).slice(-2)+(t.getHours()>=12?' م':' ص');
-  return '<article class="order"><div class="order-top"><div style="flex:1;min-width:180px"><b>#'+o.sid+'</b> — العميل<small>'+ts+' • '+esc2(o.saddr||'التوصيل لعنوان العميل')+'</small></div><span class="pill p-'+k+'">'+STLBL[k]+'</span></div>'
+  return '<article class="order"><div class="order-top"><div style="flex:1;min-width:180px"><b>#'+o.sid+'</b> — العميل<small>'+ts+' • '+esc2(o.saddr||'التوصيل لعنوان العميل')+(o.saddr?' • <a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(o.saddr)+'" target="_blank" rel="noopener" style="color:var(--brand,#9F1239);font-weight:700">افتح في خرائط جوجل</a>':'')+'</small></div><span class="pill p-'+k+'">'+STLBL[k]+'</span></div>'
   +'<p class="order-items">'+its+(o.note?'<br>📝 '+esc2(o.note):'')+(o.drv?'<br>🛵 مع السائق':'')+'</p>'
   +'<div class="order-foot"><strong>'+money(o.tot)+'</strong><span style="color:var(--muted);font-size:12.5px">الدفع عند الاستلام</span><span class="spacer"></span>'+act+'</div></article>'}
 
